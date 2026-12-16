@@ -14,7 +14,7 @@ button{font-size:17px;padding:10px 22px;background:#1f5663;color:#fff;border:1px
 #pos,#status,#ap{color:#9fc3c8;font-size:14px}
 small{color:#ffb347}#wrap{position:relative;max-width:700px;margin:auto}
 #map{display:block}
-#side{position:absolute;top:0;right:0;bottom:0;width:42%;max-width:240px;overflow:auto;padding:8px;box-sizing:border-box;background:#163b46f2;border-left:2px solid #4fd1d9;border-radius:0 12px 12px 0;text-align:left;font-size:14px}
+#side{position:absolute;top:0;right:0;bottom:0;width:42%;max-width:320px;overflow:auto;padding:8px;box-sizing:border-box;background:#163b46f2;border-left:2px solid #4fd1d9;border-radius:0 12px 12px 0;text-align:left;font-size:14px}
 #side[hidden]{display:none}
 #side h3{margin:4px 0;font:bold 24px ui-monospace,monospace;color:#4fd1d9}
 #close{float:right;padding:4px 10px}
@@ -29,11 +29,16 @@ h2,p{margin:0}
 .row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 button{font-size:15px;padding:6px 14px}
 #pos,#status,#ap,small{font-size:12px}
+#me{position:absolute;right:10px;bottom:10px;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+#side:not([hidden])~#me{right:calc(min(42%,320px) + 10px)}
+#side h4{margin:10px 0 4px;color:#4fd1d9}
+#sa{white-space:pre-wrap;font-size:13px}
+#sl{color:#9fc3c8;font-size:12px}
 </style></head><body>
 <h2>CPDLC Finder</h2><div id="out">Waiting for GPS…</div>
-<div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p></aside></div>
+<div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p><h4>Arrival D-ATIS</h4><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a></aside><button id="me" aria-label="Center on my position"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button></div>
 <div class="row"><p id="pos"></p><p id="status">Loading FIR map…</p><p id="ap">Loading airports…</p></div>
-<div class="row"><button id="me">Center on me</button><button onclick="load(true);loadMap(true)">Refresh data</button></div>
+
 <p><small>Reference only. Not for navigation. Verify with AIP / charts / ATC.</small></p>
 <script>
 const logons={
@@ -61,7 +66,7 @@ async function load(refresh){
   let r=refresh?null:await c.match(URL_);
   if(!r){r=await fetch(URL_,{cache:"no-store"});if(!r.ok)throw 0;await c.put(URL_,r.clone());}
   areas=(await r.json()).features;$("status").textContent="FIR map ready";show();draw();
- }catch(e){$("status").textContent="Could not load FIR map. Check internet and tap Refresh.";}
+ }catch(e){$("status").textContent="Could not load FIR map. Check internet and reopen the app.";}
 }
 function inside(g,x,y){
  let odd=false;
@@ -122,16 +127,27 @@ function runways(g,cx,cy,s){
   if([x1,y1,x2,y2].every(Number.isFinite))p=[(x1-lon)*q*M,(y1-lat)*M,(x2-lon)*q*M,(y2-lat)*M];
   else{const h=(Number.isFinite(hdg)?hdg:parseInt(n1)*10)*Math.PI/180,r=len*.3048/2;
    if(!Number.isFinite(h)||!r)continue;p=[-r*Math.sin(h),-r*Math.cos(h),r*Math.sin(h),r*Math.cos(h)];}
-  lines.push([p,n1,n2]);
+  lines.push([p,n1,n2,len]);
  }
  const far=Math.max(1,...lines.flatMap(([p])=>[Math.hypot(p[0],p[1]),Math.hypot(p[2],p[3])]));
- const k=Math.max(55/far,s/(q*M));
+ const k=Math.max(90/far,s/(q*M));
  g.save();g.lineCap="butt";g.font="bold 11px sans-serif";
  g.fillStyle="#0d252ecc";g.beginPath();g.arc(cx,cy,far*k+18,0,7);g.fill();
  for(const [p,n1,n2] of lines){
   const ax=cx+p[0]*k,ay=cy-p[1]*k,bx=cx+p[2]*k,by=cy-p[3]*k;
   g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
   g.fillStyle="#4fd1d9";g.fillText(n1,ax,ay);g.fillText(n2,bx,by);
+ }
+ // length labels, drawn last and pushed apart so parallel runways stay readable
+ const used=[];
+ for(const [p,,,len] of lines){
+  const text=len>0?len.toLocaleString("en-US")+" ft":"length unknown";
+  const x=cx+(p[0]+p[2])*k/2,w=g.measureText?.(text)?.width+8||60;
+  let y=cy-(p[1]+p[3])*k/2;
+  while(used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<15))y+=15;
+  used.push([x,y,w]);
+  g.fillStyle="#000c";g.fillRect(x-w/2,y-7,w,14);
+  g.fillStyle="#ffd166";g.textBaseline="middle";g.fillText(text,x,y);g.textBaseline="alphabetic";
  }
  if(!lines.length){g.fillStyle="#fff";g.fillText("No layout data",cx,cy);}
  g.restore();
@@ -163,8 +179,27 @@ function draw(){
 new ResizeObserver(()=>draw()).observe($("wrap"));
 const cv=$("map"),fingers=new Map();
 let tap=null,picked=null;
+let atis="",asked=null;
+async function getAtis(code){
+ const url="https://atis.info/api/"+encodeURIComponent(code);
+ $("sl").href=url;atis="Loading…";
+ let text;
+ try{
+  if(!navigator.onLine)text="Needs an internet connection.";
+  else{
+   const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(10000)});
+   const d=await r.json();
+   const a=Array.isArray(d)&&(d.find(x=>x.type==="arr")||d.find(x=>x.type==="combined"));
+   text=a?(a.type==="combined"?"Combined arrival and departure\n":"")+a.datis+"\n\nFetched "+new Date().toISOString().slice(11,16)+"Z. Unofficial: confirm on frequency."
+    :"Not available for this airport.";
+  }
+ }catch(e){text="Could not load. Try the link below.";}
+ if(asked===code){atis=text;info();}
+}
 function info(){
- $("side").hidden=!picked;if(!picked)return;
+ $("side").hidden=!picked;if(!picked){asked=null;return;}
+ if(asked!==picked[0]){asked=picked[0];getAtis(asked);}
+ $("sa").textContent=atis;
  const [code,x,y,n,name]=picked;
  $("sc").textContent=code;$("sn").textContent=name;
  $("sr").textContent="Runways: "+n.length;
