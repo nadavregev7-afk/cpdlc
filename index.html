@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>CPDLC Finder</title>
+<style>:root{color-scheme:light dark}body{font-family:-apple-system,sans-serif;text-align:center;padding:24px}
+.code{font:bold 90px ui-monospace,monospace}button{font-size:18px;padding:10px 20px}small{color:#d33}</style></head><body>
+<h2>CPDLC Finder</h2><div id="out">Waiting for GPS…</div><p id="pos"></p>
+<canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas>
+<p>Zoom in <input id="z" type="range" min="4" max="60" value="20"> Zoom out</p><p id="ap">Loading airports…</p><p id="status">Loading FIR map…</p>
+<button onclick="load(true);loadMap(true)">Refresh data</button>
+<p><small>Reference only. Not for navigation. Verify with AIP / charts / ATC.</small></p>
+<script>
+const logons={
+ "EDUU":"Rhein Radar","EDYY":"Maastricht","EFIN":"Helsinki","EETT":"Tallinn","EGPX":"Scottish",
+ "EGTT":"London","EISN":"Shannon","EKDK":"Copenhagen","EPWW":"Warszawa","ESMM":"Sweden",
+ "ESOS":"Sweden","EVRR":"Riga","EYVC":"Vilnius","GCCC":"Canarias","LBSR":"Sofia",
+ "LCCC":"Nicosia","LDZO":"Zagreb","LECB":"Barcelona","LECM":"Madrid","LFBB":"Bordeaux",
+ "LFEE":"Reims","LFFF":"Paris","LFMM":"Marseille","LFRR":"Brest","LHCC":"Budapest",
+ "LIBB":"Brindisi","LIMM":"Milano","LIPP":"Padova","LIRR":"Roma","LJLA":"Ljubljana",
+ "LKAA":"Praha","LMMM":"Malta","LOVV":"Wien","LPPC":"Lisboa","LRBB":"Bucuresti",
+ "LSAG":"Geneva","LSAZ":"Zurich","LYBA":"Beograd","LZBB":"Bratislava"
+};
+const hints={
+ "EDGG":"Upper airspace: check EDUU", "EDMM":"Upper airspace: check EDUU",
+ "EDWW":"Upper airspace: check EDYY or EDUU", "EBBU":"Upper airspace: check EDYY",
+ "EHAA":"Upper airspace: check EDYY", "LSAS":"Use LSAG (Geneva) or LSAZ (Zurich)",
+ "ESAA":"Use ESMM or ESOS", "EYVL":"Use EYVC"
+};
+const URL_="https://raw.githubusercontent.com/vatsimnetwork/vatspy-data-project/master/Boundaries.geojson";
+let areas=[],here=null;
+const $=id=>document.getElementById(id);
+async function load(refresh){
+ try{
+  const c=await caches.open("fir");
+  let r=refresh?null:await c.match(URL_);
+  if(!r){r=await fetch(URL_,{cache:"no-store"});if(!r.ok)throw 0;await c.put(URL_,r.clone());}
+  areas=(await r.json()).features;$("status").textContent="FIR map ready";show();draw();
+ }catch(e){$("status").textContent="Could not load FIR map. Check internet and tap Refresh.";}
+}
+function inside(g,x,y){
+ let odd=false;
+ for(const p of g.type==="Polygon"?[g.coordinates]:g.coordinates)for(const r of p)
+  for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];
+   if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])odd=!odd;}
+ return odd;
+}
+function show(){
+ draw();
+ if(!here||!areas.length)return;
+ const {latitude:y,longitude:x,accuracy:m}=here.coords;
+ const ids=[...new Set(areas.filter(f=>inside(f.geometry,x,y)).map(f=>f.properties.id.slice(0,4)))].sort();
+ $("out").innerHTML=ids.map(i=>logons[i]?`<div class="code">${i}</div><p>${logons[i]} CPDLC logon</p>`
+  :`<h1>FIR ${i.replace(/[^A-Z0-9]/g,"")}</h1><p>${hints[i]||"No logon code in this app’s list. Check charts."}</p>`).join("")||"<h1>No FIR found</h1>";
+ $("pos").textContent=`${y.toFixed(3)}, ${x.toFixed(3)} ±${Math.round(m)} m, at ${new Date(here.timestamp).toLocaleTimeString()}`;
+}
+navigator.geolocation.watchPosition(p=>{here=p;show()},
+ ()=>{$("status").textContent="Location error: allow location for Safari in Settings."},{enableHighAccuracy:true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+load();
+
+let land=[],air=[];
+const LAND="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson";
+const AIR="https://davidmegginson.github.io/ourairports-data/";
+async function get(u,refresh){
+ const c=await caches.open("fir");let r=refresh?null:await c.match(u);
+ if(!r){r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;await c.put(u,r.clone());}
+ return r;
+}
+function rows(t,names){const out=[];let row=[],f="",q=false,cols;
+ for(const c of t){if(c==='"')q=!q;else if(!q&&(c===","||c==="\n")){row.push(f);f="";
+  if(c==="\n"){if(!cols)cols=names.map(n=>row.indexOf(n));else out.push(cols.map(i=>row[i]));row=[];}}
+  else if(c!=="\r")f+=c;}
+ return out;}
+async function loadMap(refresh){
+ get(LAND,refresh).then(r=>r.json()).then(d=>{land=d.features;draw()}).catch(()=>{$("ap").textContent="Could not load map. Check internet."});
+ try{
+  const [a,r]=await Promise.all(["airports.csv","runways.csv"].map(n=>get(AIR+n,refresh).then(x=>x.text())));
+  const long=new Set(rows(r,["airport_ref","length_ft","closed"]).filter(x=>+x[1]>8000&&x[2]!=="1").map(x=>x[0]));
+  air=rows(a,["id","ident","type","latitude_deg","longitude_deg"]).filter(x=>long.has(x[0])&&x[2]!=="closed").map(x=>[x[1],+x[4],+x[3]]);
+  $("ap").textContent=air.length+" airports with runway over 8000 ft";draw();
+ }catch(e){$("ap").textContent="Could not load airports. Check internet.";}
+}
+function nm(lon,lat){const d=Math.PI/180,{latitude:y,longitude:x}=here.coords;
+ const h=Math.sin((lat-y)*d/2)**2+Math.cos(y*d)*Math.cos(lat*d)*Math.sin((lon-x)*d/2)**2;
+ return 2*3440.065*Math.asin(Math.sqrt(h));}
+function draw(){
+ const cv=$("map"),W=cv.clientWidth,H=cv.clientHeight,k=devicePixelRatio||1,g=cv.getContext("2d");
+ cv.width=W*k;cv.height=H*k;g.scale(k,k);
+ const lon=here?here.coords.longitude:25,lat=here?here.coords.latitude:35,s=W/$("z").value,q=Math.max(Math.cos(lat*Math.PI/180),.2);
+ const X=v=>W/2+(v-lon)*s,Y=v=>H/2-(v-lat)*s/q;
+ const path=f=>{const G=f.geometry;g.beginPath();for(const p of G.type==="Polygon"?[G.coordinates]:G.coordinates)for(const r of p){r.forEach((c,i)=>i?g.lineTo(X(c[0]),Y(c[1])):g.moveTo(X(c[0]),Y(c[1])));g.closePath();}};
+ g.fillStyle="#cfe8f5";g.fillRect(0,0,W,H);
+ g.lineWidth=.5;g.fillStyle="#d8ead0";g.strokeStyle="#777";for(const f of land){path(f);g.fill("evenodd");g.stroke();}
+ g.lineWidth=1;g.strokeStyle="#2563eb";for(const f of areas){path(f);g.stroke();}
+ g.strokeStyle="#000";g.font="11px sans-serif";g.textAlign="center";
+ for(const [code,x,y] of air){const px=X(x),py=Y(y);if(px<0||px>W||py<0||py>H)continue;
+  g.beginPath();g.arc(px,py,4,0,7);g.fillStyle=here&&nm(x,y)<110?"#22a63a":"#fff";g.fill();g.stroke();
+  if($("z").value<15){g.fillStyle="#000";g.fillText(code,px,py-7);}}
+ if(here){g.beginPath();g.arc(W/2,H/2,7,0,7);g.fillStyle="#dc2626";g.fill();}
+}
+$("z").oninput=draw;addEventListener("resize",draw);
+loadMap();
+</script></body></html>
