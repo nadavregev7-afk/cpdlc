@@ -33,6 +33,11 @@ button{font-size:15px;padding:6px 14px}
 #side:not([hidden])~#me{right:calc(min(42%,320px) + 10px)}
 #side h4{margin:10px 0 4px;color:#4fd1d9}
 #sa{white-space:pre-wrap;font-size:13px}
+#nl .n{margin:8px 0;padding:8px;background:#0a1c24;border:1px solid #2b5a66;border-radius:8px;font-size:12.5px}
+#nl .n b{color:#ffd166}
+#nl .n small{display:block;color:#9fc3c8;margin:2px 0}
+#nl .n code{display:block;margin-top:4px;color:#9fc3c8;white-space:pre-wrap;font-size:11.5px}
+#nl .m{font-size:12.5px;color:#9fc3c8}
 #sl{color:#9fc3c8;font-size:12px}
 #poi{position:absolute;right:10px;bottom:64px;width:46px;height:46px;padding:0;border-radius:50%;font-size:22px}
 #poi[aria-pressed=true]{background:#ffd166;color:#0d252e}
@@ -65,7 +70,7 @@ h2{font-size:17px;letter-spacing:1px;color:#9fc3c8;white-space:nowrap}
 .box b{font:700 22px ui-monospace,monospace;color:#ffd166}
 </style></head><body>
 <header><h2>FLIGHT APP</h2><div id="out">Waiting for GPS…</div></header>
-<div id="main"><nav id="menu"><button>RADIO</button><button>PREFLIGHT</button><button>INFLIGHT</button><button>COLD WEATHER</button></nav><div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="card" hidden><button id="cx" aria-label="Close">✕</button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p><h4 id="sh">Arrival D-ATIS</h4><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a></aside><section id="page" hidden><button id="px" aria-label="Close">✕</button><h3 id="pt"></h3><div id="pc"></div></section><button id="poi" aria-label="Points of interest" aria-pressed="false">★</button><button id="me" aria-label="Center on my position"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button></div></div>
+<div id="main"><nav id="menu"><button>RADIO</button><button>PREFLIGHT</button><button>INFLIGHT</button><button>COLD WEATHER</button></nav><div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="card" hidden><button id="cx" aria-label="Close">✕</button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p><h4 id="sh">Arrival D-ATIS</h4><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button id="px" aria-label="Close">✕</button><h3 id="pt"></h3><div id="pc"></div></section><button id="poi" aria-label="Points of interest" aria-pressed="false">★</button><button id="me" aria-label="Center on my position"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button></div></div>
 <div class="row"><p id="pos"></p><p id="status">Loading FIR map…</p><p id="ap">213 airports</p></div>
 
 <p><small>Reference only. Not for navigation. Verify with AIP / charts / ATC.</small></p>
@@ -192,12 +197,12 @@ function draw(){
  g.strokeStyle="#000";g.font="11px sans-serif";g.textAlign="center";
  if(here){
   const hx=X(here.coords.longitude),hy=Y(here.coords.latitude);
-  for(const [,x,y] of air){
+  for(const [code,x,y] of air){
    const d=nm(x,y);if(d>=110)continue;
    const px=X(x),py=Y(y);
    g.setLineDash([5,4]);g.lineWidth=1;g.strokeStyle="#7ee08a";g.beginPath();g.moveTo(hx,hy);g.lineTo(px,py);g.stroke();g.setLineDash([]);
-   const t=Math.round(d)+" NM",mx=hx+(px-hx)*.6,my=hy+(py-hy)*.6;
-   g.fillStyle="#000b";g.fillRect(mx-20,my-7,40,14);g.fillStyle="#7ee08a";g.fillText(t,mx,my+4);
+   const t=code+" "+Math.round(d)+" NM",mx=hx+(px-hx)*.6,my=hy+(py-hy)*.6;
+   g.fillStyle="#000b";const w=(g.measureText(t)?.width||70)+8;g.fillRect(mx-w/2,my-7,w,14);g.fillStyle="#7ee08a";g.fillText(t,mx,my+4);
   }
   g.strokeStyle="#000";g.lineWidth=1;
  }
@@ -237,11 +242,32 @@ async function getMetar(code,opt,stamp){
   return m?m+"\n\nSource: NOAA, copied "+d.updated+". Check the time in the report.":"No METAR published for this airport.";
  }catch(e){return "Could not load the METAR.";}
 }
+// NOTAMs: read the copy that your GitHub repository keeps (notams.json), newest copy first, saved copy if offline
+async function getNotams(code){
+ const box=$("nl"),say=t=>{if(asked===code)box.innerHTML=`<p class="m">${t}</p>`;};
+ say("Loading…");
+ const user=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
+ const url=`https://raw.githubusercontent.com/${user}/${repo}/main/notams.json`;
+ let d=null;
+ try{
+  const c=await caches.open("fir");
+  try{const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;await c.put(url,r.clone());d=await r.json();}
+  catch(e){const r=await c.match(url);if(r)d=await r.json();}
+ }catch(e){}
+ if(asked!==code)return;
+ if(!d)return say("NOTAMs not set up yet. Add the NOTAM workflow to your GitHub repository and run it once.");
+ const list=d.notams[code]||[];
+ const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+ const day=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"UTC"}):"PERM";
+ $("nh").textContent="NOTAMs ("+list.length+")";
+ box.innerHTML=(list.length?list.map(n=>`<div class="n"><b>${esc(n.n)}</b> · ${esc(n.c||"")}<small>${day(n.f)} – ${n.t?day(n.t):"PERM"} UTC</small>${n.r?esc(n.r)+"<code>"+esc(n.x)+"</code>":"<code>"+esc(n.x)+"</code>"}</div>`).join(""):`<p class="m">No active NOTAMs in the saved copy.</p>`)
+  +`<p class="m">Saved copy from ${esc(d.updated)}. Unofficial and may be out of date. Always get the official NOTAMs and briefing.</p>`;
+}
 async function getAtis(code){
  const url="https://atis.info/api/"+encodeURIComponent(code),wx="https://metar.vatsim.net/"+encodeURIComponent(code);
  const opt=()=>({cache:"no-store",signal:AbortSignal.timeout(10000)});
  const stamp=()=>"\n\nFetched "+new Date().toISOString().slice(11,16)+"Z. Unofficial: check official sources.";
- $("sl").href=url;$("sh").textContent="Arrival D-ATIS";atis="Loading…";
+ $("sl").href=url;$("sh").textContent="Arrival D-ATIS";$("nh").textContent="NOTAMs";atis="Loading…";
  let title="Arrival D-ATIS",link=url,text="";
  if(!navigator.onLine)text="D-ATIS and METAR need an internet connection.";
  else{
@@ -268,7 +294,7 @@ for(const b of $("menu").querySelectorAll("button"))b.onclick=()=>{$("pt").textC
 $("px").onclick=()=>{$("page").hidden=true;};
 function info(){
  $("side").hidden=!picked;if(!picked){asked=null;return;}
- if(asked!==picked[0]){asked=picked[0];getAtis(asked);}
+ if(asked!==picked[0]){asked=picked[0];getAtis(asked);getNotams(asked);}
  $("sa").textContent=atis;
  const [code,x,y,n,name]=picked;
  $("sc").textContent=code;$("sn").textContent=picked[5]+" · "+name;
