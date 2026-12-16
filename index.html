@@ -70,7 +70,7 @@ h2{font-size:17px;letter-spacing:1px;color:#9fc3c8;white-space:nowrap}
 .box b{font:700 22px ui-monospace,monospace;color:#ffd166}
 </style></head><body>
 <header><h2>FLIGHT APP</h2><div id="out">Waiting for GPS…</div></header>
-<div id="main"><nav id="menu"><button>RADIO</button><button>PREFLIGHT</button><button>INFLIGHT</button><button>COLD WEATHER</button></nav><div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="card" hidden><button id="cx" aria-label="Close">✕</button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p><h4 id="sh">Arrival D-ATIS</h4><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button id="px" aria-label="Close">✕</button><h3 id="pt"></h3><div id="pc"></div></section><button id="poi" aria-label="Points of interest" aria-pressed="false">★</button><button id="me" aria-label="Center on my position"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button></div></div>
+<div id="main"><nav id="menu"><button>RADIO</button><button>PREFLIGHT</button><button>INFLIGHT</button><button>COLD WEATHER</button></nav><div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="card" hidden><button id="cx" aria-label="Close">✕</button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p><h4 id="sh">METAR</h4><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button id="px" aria-label="Close">✕</button><h3 id="pt"></h3><div id="pc"></div></section><button id="poi" aria-label="Points of interest" aria-pressed="false">★</button><button id="me" aria-label="Center on my position"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button></div></div>
 <div class="row"><p id="pos"></p><p id="status">Loading FIR map…</p><p id="ap">213 airports</p></div>
 
 <p><small>Reference only. Not for navigation. Verify with AIP / charts / ATC.</small></p>
@@ -248,40 +248,28 @@ async function getNotams(code){
  say("Loading…");
  const user=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
  const url=`https://raw.githubusercontent.com/${user}/${repo}/main/notams.json`;
- let d=null;
+ let d=null,why="";
  try{
   const c=await caches.open("fir");
-  try{const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;await c.put(url,r.clone());d=await r.json();}
-  catch(e){const r=await c.match(url);if(r)d=await r.json();}
- }catch(e){}
+  try{const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!r.ok){why="GitHub answered "+r.status+(r.status===404?" (file notams.json not found in the repository)":"");throw 0;}await c.put(url,r.clone());d=await r.json();}
+  catch(e){if(!why)why="Could not reach GitHub (offline or blocked).";const r=await c.match(url);if(r){d=await r.json();why="";}}
+ }catch(e){why=why||"Storage error: "+e;}
  if(asked!==code)return;
- if(!d)return say("NOTAMs not set up yet. Add the NOTAM workflow to your GitHub repository and run it once.");
- const list=d.notams[code]||[];
+ if(!d)return say("NOTAMs not available. "+why+"<br><small>Looked for: "+url+"</small>");
+ const list=(d.notams||{})[code]||[];
  const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
  const day=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"UTC"}):"PERM";
  $("nh").textContent="NOTAMs ("+list.length+")";
  box.innerHTML=(list.length?list.map(n=>`<div class="n"><b>${esc(n.n)}</b> · ${esc(n.c||"")}<small>${day(n.f)} – ${n.t?day(n.t):"PERM"} UTC</small>${n.r?esc(n.r)+"<code>"+esc(n.x)+"</code>":"<code>"+esc(n.x)+"</code>"}</div>`).join(""):`<p class="m">No active NOTAMs in the saved copy.</p>`)
   +`<p class="m">Saved copy from ${esc(d.updated)}. Unofficial and may be out of date. Always get the official NOTAMs and briefing.</p>`;
 }
+// Weather for the tapped airport: the latest METAR
 async function getAtis(code){
- const url="https://atis.info/api/"+encodeURIComponent(code),wx="https://metar.vatsim.net/"+encodeURIComponent(code);
  const opt=()=>({cache:"no-store",signal:AbortSignal.timeout(10000)});
  const stamp=()=>"\n\nFetched "+new Date().toISOString().slice(11,16)+"Z. Unofficial: check official sources.";
- $("sl").href=url;$("sh").textContent="Arrival D-ATIS";$("nh").textContent="NOTAMs";atis="Loading…";
- let title="Arrival D-ATIS",link=url,text="";
- if(!navigator.onLine)text="D-ATIS and METAR need an internet connection.";
- else{
-  try{
-   const d=await (await fetch(url,opt())).json();
-   const a=Array.isArray(d)&&(d.find(x=>x.type==="arr")||d.find(x=>x.type==="combined"));
-   if(a)text=(a.type==="combined"?"Combined arrival and departure\n":"")+a.datis+stamp();
-  }catch(e){}
-  if(!text){
-   title="METAR (no D-ATIS found)";link="https://metar.vatsim.net/"+code;
-   text=await getMetar(code,opt,stamp);
-  }
- }
- if(asked===code){atis=text;$("sh").textContent=title;$("sl").href=link;info();}
+ $("sl").href="https://metar.vatsim.net/"+encodeURIComponent(code);$("sh").textContent="METAR";$("nh").textContent="NOTAMs";atis="Loading…";
+ const text=navigator.onLine?await getMetar(code,opt,stamp):"The METAR needs an internet connection.";
+ if(asked===code){atis=text;info();}
 }
 // Content of the menu pages; pages not listed show TBD
 const PAGES={RADIO:"<div class=\"box\"><h4>Before Flight</h4><p>OPS <b>131.95</b></p><p>GUARD <b>121.5</b></p></div><div class=\"box\"><h4>Nicosia / Airjan</h4><p>NB (Airjan) <b>126.7</b></p><p>SB (Nicosia)</p><p class=\"sub\">TOMBI <b>125.505</b></p><p class=\"sub\">VESAR <b>126.305</b></p></div>"};
