@@ -102,17 +102,40 @@ async function loadMap(refresh){
  get(LAND,refresh).then(r=>r.json()).then(d=>{land=d.features;draw()}).catch(()=>{$("ap").textContent="Could not load map. Check internet."});
  try{
   const [a,r]=await Promise.all(["airports.csv","runways.csv"].map(n=>get(AIR+n,refresh).then(x=>x.text())));
-  const long=new Set(),count={};
-  for(const [id,len,closed] of rows(r,["airport_ref","length_ft","closed"])){
-   if(closed==="1")continue;count[id]=(count[id]||0)+1;if(+len>8000)long.add(id);}
+  const long=new Set(),list={};
+  for(const [id,len,closed,...x] of rows(r,["airport_ref","length_ft","closed","le_ident","he_ident","le_latitude_deg","le_longitude_deg","he_latitude_deg","he_longitude_deg","le_heading_degT"])){
+   if(closed==="1")continue;(list[id]=list[id]||[]).push([+len,x[0],x[1],...x.slice(2).map(parseFloat)]);if(+len>8000)long.add(id);}
   air=rows(a,["id","ident","type","latitude_deg","longitude_deg","name","scheduled_service"])
-   .filter(x=>long.has(x[0])&&x[2]!=="closed"&&x[6]==="yes").map(x=>[x[1],+x[4],+x[3],count[x[0]],x[5]]);
+   .filter(x=>long.has(x[0])&&x[2]!=="closed"&&x[6]==="yes").map(x=>[x[1],+x[4],+x[3],list[x[0]],x[5]]);
   $("ap").textContent=air.length+" civil airports (scheduled service), runway over 8000 ft";draw();
  }catch(e){$("ap").textContent="Could not load airports. Check internet.";}
 }
 function nm(lon,lat){const d=Math.PI/180,{latitude:y,longitude:x}=here.coords;
  const h=Math.sin((lat-y)*d/2)**2+Math.cos(y*d)*Math.cos(lat*d)*Math.sin((lon-x)*d/2)**2;
  return 2*3440.065*Math.asin(Math.sqrt(h));}
+let course=null;
+// Runway sketch: true shape and orientation, enlarged so it stays readable
+function runways(g,cx,cy,s){
+ const [,lon,lat,list]=picked,q=Math.cos(lat*Math.PI/180),M=111320,lines=[];
+ for(const [len,n1,n2,y1,x1,y2,x2,hdg] of list){
+  let p;
+  if([x1,y1,x2,y2].every(Number.isFinite))p=[(x1-lon)*q*M,(y1-lat)*M,(x2-lon)*q*M,(y2-lat)*M];
+  else{const h=(Number.isFinite(hdg)?hdg:parseInt(n1)*10)*Math.PI/180,r=len*.3048/2;
+   if(!Number.isFinite(h)||!r)continue;p=[-r*Math.sin(h),-r*Math.cos(h),r*Math.sin(h),r*Math.cos(h)];}
+  lines.push([p,n1,n2]);
+ }
+ const far=Math.max(1,...lines.flatMap(([p])=>[Math.hypot(p[0],p[1]),Math.hypot(p[2],p[3])]));
+ const k=Math.max(55/far,s/(q*M));
+ g.save();g.lineCap="butt";g.font="bold 11px sans-serif";
+ g.fillStyle="#0d252ecc";g.beginPath();g.arc(cx,cy,far*k+18,0,7);g.fill();
+ for(const [p,n1,n2] of lines){
+  const ax=cx+p[0]*k,ay=cy-p[1]*k,bx=cx+p[2]*k,by=cy-p[3]*k;
+  g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+  g.fillStyle="#4fd1d9";g.fillText(n1,ax,ay);g.fillText(n2,bx,by);
+ }
+ if(!lines.length){g.fillStyle="#fff";g.fillText("No layout data",cx,cy);}
+ g.restore();
+}
 function draw(){
  info();
  const cv=$("map"),W=cv.clientWidth,H=cv.clientHeight,k=devicePixelRatio||1,g=cv.getContext("2d");
@@ -124,10 +147,18 @@ function draw(){
  g.lineWidth=.5;g.fillStyle="#1d414b";g.strokeStyle="#5d828a";for(const f of land){path(f);g.fill("evenodd");g.stroke();}
  g.lineWidth=1;g.strokeStyle="#4fd1d9";for(const f of areas){path(f);g.stroke();}
  g.strokeStyle="#000";g.font="11px sans-serif";g.textAlign="center";
- for(const [code,x,y] of air){const px=X(x),py=Y(y);if(px<0||px>W||py<0||py>H)continue;
-  g.beginPath();g.arc(px,py,4,0,7);g.fillStyle=here&&nm(x,y)<110?"#22a63a":"#fff";g.fill();g.stroke();
-  g.fillStyle="#e8f1f2";g.fillText(code,px,py-7);}
- if(here){g.beginPath();g.arc(X(here.coords.longitude),Y(here.coords.latitude),7,0,7);g.fillStyle="#ff4d5e";g.fill();}
+ for(const a of air){const [code,x,y]=a,px=X(x),py=Y(y);if(px<0||px>W||py<0||py>H)continue;
+  if(picked&&picked[0]===code)continue;g.beginPath();g.arc(px,py,6,0,7);g.fillStyle=here&&nm(x,y)<110?"#22a63a":"#fff";g.fill();g.stroke();
+  g.fillStyle="#e8f1f2";g.fillText(code,px,py-9);}
+ if(picked)runways(g,X(picked[1]),Y(picked[2]),s);
+ if(here){
+  const {heading,speed}=here.coords;
+  if(speed>1&&Number.isFinite(heading))course=heading;else if(speed!==null&&speed<=1)course=null;
+  g.save();g.translate(X(here.coords.longitude),Y(here.coords.latitude));g.fillStyle="#ff4d5e";g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();
+  if(course===null)g.arc(0,0,8,0,7);
+  else{g.rotate(course*Math.PI/180);g.moveTo(0,-16);g.lineTo(11,12);g.lineTo(0,6);g.lineTo(-11,12);g.closePath();}
+  g.fill();g.stroke();g.restore();
+ }
 }
 new ResizeObserver(()=>draw()).observe($("wrap"));
 const cv=$("map"),fingers=new Map();
@@ -136,10 +167,10 @@ function info(){
  $("side").hidden=!picked;if(!picked)return;
  const [code,x,y,n,name]=picked;
  $("sc").textContent=code;$("sn").textContent=name;
- $("sr").textContent="Runways: "+n;
+ $("sr").textContent="Runways: "+n.length;
  $("sd").textContent="Distance: "+(here?Math.round(nm(x,y))+" NM":"waiting for GPS");
 }
-$("close").onclick=()=>{picked=null;info();};
+$("close").onclick=()=>{picked=null;draw();};
 cv.addEventListener("pointerup",e=>{
  if(!tap||Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)return;
  const box=cv.getBoundingClientRect(),[lon,lat]=center(),k=box.width/span,q=Math.max(Math.cos(lat*Math.PI/180),.2);
@@ -149,7 +180,7 @@ cv.addEventListener("pointerup",e=>{
   const d=Math.hypot(box.width/2+(a[1]-lon)*k-(e.clientX-box.left),box.height/2-(a[2]-lat)*k/q-(e.clientY-box.top));
   if(d<best){best=d;picked=a;}
  }
- info();
+ draw();
 });
 cv.onpointerdown=e=>{tap=fingers.size?null:[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);};
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
