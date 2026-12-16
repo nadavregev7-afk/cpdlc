@@ -49,7 +49,12 @@ dl div{display:flex;justify-content:space-between;align-items:baseline;padding:9
 dt{color:var(--mu)}
 dd{font:600 14px var(--mono)}
 #side h4{margin:20px 0 8px;font-size:12px;font-weight:600;color:var(--cy)}
-#sa{font:12.5px/1.5 var(--mono);white-space:pre-wrap}
+#sa{margin-top:12px;font:11.5px/1.5 var(--mono);color:var(--mu);white-space:pre-wrap}
+#wx{margin:0}
+#wx .note{display:block;padding:8px 0 0;border:0;font-size:11.5px;color:var(--mu)}
+dl div{gap:14px}
+dt{white-space:nowrap}
+dd{text-align:right}
 #sl{display:inline-block;margin-top:8px;font-size:12px;color:var(--mu)}
 #nl .n{margin:0 0 10px;padding:6px 0 6px 11px;border-left:3px solid var(--line);font-size:12.5px}
 #nl .n.hot{border-left-color:var(--amb)}
@@ -73,7 +78,7 @@ footer{display:flex;align-items:center;gap:24px;flex:none;height:30px;padding:0 
 footer .disc{margin-left:auto;font-family:var(--ui);color:var(--amb)}
 </style></head><body>
 <header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div class="meta"><span id="utc">--:--:--Z</span><span id="acc">No GPS fix</span></div></header>
-<div id="main"><nav id="menu"><button class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>MAP</button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="1.8"/><path d="M8 8.5a5.7 5.7 0 0 0 0 8M16 8.5a5.7 5.7 0 0 1 0 8M5 5.5a9.8 9.8 0 0 0 0 14M19 5.5a9.8 9.8 0 0 1 0 14"/></svg>RADIO</button><button><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3L15.6 10.6"/></svg>PREFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.8-4.8V3.6a1.4 1.4 0 0 0-2.8 0v5.3L2.6 13.7v1.8l7.8-2.3v4.6l-2 1.5v1.5l3.6-.9 3.6.9v-1.5l-2-1.5v-4.6z"/></svg>INFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M9.5 5H19v9.5"/></svg>MANEUVERS</button><button><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>COLD WEATHER OPS</button></nav><div id="wrap"><canvas id="map"></canvas><aside id="card" hidden><button class="x" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="sc"></h3><p id="sn"></p><dl><div><dt>Runways</dt><dd id="sr"></dd></div><div><dt>Distance</dt><dd id="sd"></dd></div></dl><h4 id="sh">METAR</h4><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button class="x" id="px" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="pt"></h3><div id="pc"></div></section><button class="ctl" id="poi" aria-label="Interesting sites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 12v6M10 12v6M14 12v6M18.5 12v6M3.5 20.5h17"/></svg></button><button class="ctl" id="me" aria-label="Center on my position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
+<div id="main"><nav id="menu"><button class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>MAP</button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="1.8"/><path d="M8 8.5a5.7 5.7 0 0 0 0 8M16 8.5a5.7 5.7 0 0 1 0 8M5 5.5a9.8 9.8 0 0 0 0 14M19 5.5a9.8 9.8 0 0 1 0 14"/></svg>RADIO</button><button><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3L15.6 10.6"/></svg>PREFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.8-4.8V3.6a1.4 1.4 0 0 0-2.8 0v5.3L2.6 13.7v1.8l7.8-2.3v4.6l-2 1.5v1.5l3.6-.9 3.6.9v-1.5l-2-1.5v-4.6z"/></svg>INFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M9.5 5H19v9.5"/></svg>MANEUVERS</button><button><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>COLD WEATHER OPS</button></nav><div id="wrap"><canvas id="map"></canvas><aside id="card" hidden><button class="x" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="sc"></h3><p id="sn"></p><dl><div><dt>Runways</dt><dd id="sr"></dd></div><div><dt>Distance</dt><dd id="sd"></dd></div></dl><h4 id="sh">METAR</h4><dl id="wx"></dl><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button class="x" id="px" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="pt"></h3><div id="pc"></div></section><button class="ctl" id="poi" aria-label="Interesting sites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 12v6M10 12v6M14 12v6M18.5 12v6M3.5 20.5h17"/></svg></button><button class="ctl" id="me" aria-label="Center on my position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
 <footer><span id="pos">Waiting for GPS…</span><span id="status">Loading FIR map…</span><span id="ap">213 airports</span><span class="disc">Reference only. Not for navigation. Verify with AIP / charts / ATC.</span></footer>
 <script>
 const logons={
@@ -255,7 +260,7 @@ function draw(){
 new ResizeObserver(()=>draw()).observe($("wrap"));
 const cv=$("map"),fingers=new Map();
 let tap=null,picked=null;
-let atis="",asked=null;
+let atis="",asked=null,metarRaw="";
 async function getMetar(code,opt,stamp){
  try{
   const r=await fetch("https://metar.vatsim.net/"+code,opt());
@@ -295,9 +300,9 @@ async function getNotams(code){
 async function getAtis(code){
  const opt=()=>({cache:"no-store",signal:AbortSignal.timeout(10000)});
  const stamp=()=>"\n\nFetched "+new Date().toISOString().slice(11,16)+"Z. Unofficial: check official sources.";
- $("sl").href="https://metar.vatsim.net/"+encodeURIComponent(code);$("sh").textContent="METAR";$("nh").textContent="NOTAMs";atis="Loading…";
+ $("sl").href="https://metar.vatsim.net/"+encodeURIComponent(code);$("sh").textContent="METAR";$("nh").textContent="NOTAMs";atis="Loading…";metarRaw="";
  const text=navigator.onLine?await getMetar(code,opt,stamp):"The METAR needs an internet connection.";
- if(asked===code){atis=text;info();}
+ if(asked===code){atis=text;const first=(text.split("\n")[0]||"").trim();metarRaw=/\d{6}Z/.test(first)?first:"";info();}
 }
 // Content of the menu pages; pages not listed show TBD
 const PAGES={MANEUVERS:"<div class=\"grp\"><h4>Go Around</h4><div class=\"fr\"><span>TBD</span></div><div class=\"fr\"><span>TBD</span></div></div><div class=\"grp\"><h4>Windshear</h4><div class=\"fr\"><span>TBD</span></div><div class=\"fr\"><span>TBD</span></div></div><div class=\"grp\"><h4>G/S from Above</h4><div class=\"fr\"><span>TBD</span></div><div class=\"fr\"><span>TBD</span></div></div>",RADIO:"<div class=\"grp\"><h4>Before Flight</h4><div class=\"fr\"><span>OPS</span><b>131.95</b></div><div class=\"fr\"><span>GUARD</span><b>121.5</b></div></div><div class=\"grp\"><h4>Nicosia / Airjan</h4><div class=\"fr\"><span>NB (Airjan)</span><b>126.7</b></div><div class=\"fr\"><span>SB (Nicosia)</span></div><div class=\"fr sub\"><span>TOMBI</span><b>125.505</b></div><div class=\"fr sub\"><span>VESAR</span><b>126.305</b></div></div>"};
@@ -314,13 +319,81 @@ for(const b of tabs)b.onclick=()=>{
  $("pt").textContent=b.textContent;$("pc").innerHTML=PAGES[b.textContent]||'<p class="tbd">TBD TBD</p>';$("page").hidden=false;
 };
 $("px").onclick=()=>{$("page").hidden=true;lit(mapTab);};
+// ---- METAR decoding ----
+const nf=n=>Math.round(n).toLocaleString("en-US");
+function decodeMetar(raw){
+ const t=raw.replace(/=+$/,"").split(/\s+/),r={};
+ let pendingWhole=null;
+ for(const k of t){
+  if(k==="RMK"||k==="TEMPO"||k==="BECMG"||k==="NOSIG")break;
+  let m;
+  if(!r.wind&&(m=k.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS|KMH)$/))){
+   const f={KT:1,MPS:1.94384,KMH:.539957}[m[4]];
+   r.wind={dir:m[1]==="VRB"?null:+m[1],spd:Math.round(m[2]*f),gust:m[3]?Math.round(m[3]*f):null};
+  }else if(r.wind&&!r.wind.vr&&(m=k.match(/^(\d{3})V(\d{3})$/)))r.wind.vr=[+m[1],+m[2]];
+  else if(!r.vis&&k==="CAVOK"){r.vis="10 km or more";r.ceil="None (CAVOK)";r.cav=true;}
+  else if(!r.vis&&(m=k.match(/^(\d{4})(NDV)?$/)))r.vis=+m[1]>=9999?"10 km or more":+m[1]<1000?(+m[1])+" m":(+m[1]/1000).toFixed(1).replace(/\.0$/,"")+" km";
+  else if(!r.vis&&/^\d$/.test(k))pendingWhole=k;
+  else if(!r.vis&&(m=k.match(/^([MP]?)(\d+(?:\/\d+)?)SM$/))){r.vis=(m[1]==="M"?"under ":m[1]==="P"?"over ":"")+(pendingWhole?pendingWhole+" ":"")+m[2]+" SM";}
+  else if(/^(FEW|SCT|BKN|OVC|VV)(\d{3}|\/\/\/)/.test(k)){
+   m=k.match(/^(FEW|SCT|BKN|OVC|VV)(\d{3}|\/\/\/)/);
+   (r.layers=r.layers||[]).push([m[1],m[2]==="///"?null:+m[2]*100]);
+  }else if(/^(NSC|SKC|CLR|NCD)$/.test(k))r.clear=true;
+  else if(!r.temp&&(m=k.match(/^(M?\d{2})\/(M?\d{2})?$/))){const c=v=>v==null?null:parseInt(v.replace("M","-"),10);r.temp=[c(m[1]),c(m[2])];}
+  else if(!r.alt&&(m=k.match(/^Q(\d{4})$/)))r.alt=(+m[1])+" hPa";
+  else if(!r.alt&&(m=k.match(/^A(\d{4})$/)))r.alt=(m[1]/100).toFixed(2)+" inHg ("+Math.round(m[1]/100*33.8639)+" hPa)";
+ }
+ if(!r.cav){
+  const c=(r.layers||[]).filter(l=>l[0]!=="FEW"&&l[0]!=="SCT"&&l[1]!=null);
+  if(c.length){const l=c.reduce((a,b)=>b[1]<a[1]?b:a);r.ceil=(l[0]==="VV"?"Vertical visibility ":l[0]+" ")+nf(l[1])+" ft";}
+  else if(r.layers||r.clear)r.ceil="None";
+ }
+ return r.wind||r.vis||r.temp||r.alt?r:null;
+}
+function windText(w){
+ if(!w)return "Not reported";
+ if(w.spd===0)return "Calm";
+ const base=(w.dir==null?"Variable":String(w.dir).padStart(3,"0")+"°")+" at "+w.spd+" kt";
+ return base+(w.gust?", gusting "+w.gust+" kt":"")+(w.vr?` (varying ${w.vr[0]}°–${w.vr[1]}°)`:"");
+}
+// Which runway end gives the most headwind. METAR wind is in true degrees.
+function bestRunway(list,w){
+ if(!w)return "No wind reported";
+ if(w.spd===0)return "Calm wind: no preferred runway";
+ if(w.dir==null)return "Variable wind: no preferred runway";
+ let best=null;
+ for(const [len,n1,n2,y1,x1,y2,x2,hdg] of list){
+  let h;
+  if(Number.isFinite(hdg))h=hdg;
+  else if([x1,y1,x2,y2].every(Number.isFinite))h=(Math.atan2((x2-x1)*Math.cos(y1*Math.PI/180),y2-y1)*180/Math.PI+360)%360;
+  else if(Number.isFinite(parseInt(n1)))h=parseInt(n1)*10;
+  else continue;
+  for(const [id,hh] of [[n1,h],[n2,(h+180)%360]]){
+   const rel=((w.dir-hh+540)%360)-180,head=w.spd*Math.cos(rel*Math.PI/180),cross=w.spd*Math.sin(rel*Math.PI/180);
+   const g=w.gust?w.gust*Math.cos(rel*Math.PI/180):null;
+   if(!best||head>best.head)best={id,head,cross,g};
+  }
+ }
+ if(!best)return "No runway data";
+ const side=Math.abs(best.cross)<.5?"":(best.cross>0?" from the right":" from the left");
+ return "RWY "+best.id+": "+Math.round(best.head)+" kt headwind, "+Math.round(Math.abs(best.cross))+" kt crosswind"+side+(best.g!=null?" (gusts: "+Math.round(best.g)+" kt headwind)":"");
+}
+function renderWx(list){
+ const d=metarRaw?decodeMetar(metarRaw):null;
+ if(!d){$("wx").innerHTML="";return;}
+ const row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
+ const tp=d.temp?(d.temp[0]+"° / "+(d.temp[1]==null?"–":d.temp[1]+"°")+" C"):"Not reported";
+ $("wx").innerHTML=row("Wind",windText(d.wind))+row("Visibility",d.vis||"Not reported")+row("Ceiling",d.ceil||"Not reported")+row("Temp / dew point",tp)+row("Altimeter",d.alt||"Not reported")+row("Most headwind",bestRunway(list,d.wind))
+  +'<div class="note">Headwind uses the METAR wind (true direction). Confirm the runway in use with ATC.</div>';
+}
 function info(){
  $("side").hidden=!picked;if(!picked){asked=null;return;}
  if(asked!==picked[0]){asked=picked[0];getAtis(asked);getNotams(asked);}
  $("sa").textContent=atis;
  const [code,x,y,n,name]=picked;
+ renderWx(n);
  $("sc").textContent=code;$("sn").textContent=picked[5]+" · "+name;
- $("sr").textContent=n.length;
+ const lon=Math.max(0,...n.map(r=>r[0]));$("sr").textContent=n.length+(lon>0?" (longest: "+nf(lon)+" ft)":"");
  $("sd").textContent=here?Math.round(nm(x,y))+" NM":"waiting for GPS";
 }
 $("close").onclick=()=>{picked=null;draw();};
