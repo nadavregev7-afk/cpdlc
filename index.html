@@ -1,11 +1,21 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><title>CPDLC Finder</title>
-<style>:root{color-scheme:light dark}body{font-family:-apple-system,sans-serif;text-align:center;padding:24px}
-.code{font:bold 90px ui-monospace,monospace}button{font-size:18px;padding:10px 20px}small{color:#d33}</style></head><body>
+<meta name="theme-color" content="#0d252e"><style>
+:root{color-scheme:dark}
+body{font-family:-apple-system,sans-serif;text-align:center;margin:0;padding:16px;background:#0d252e;color:#e8f1f2}
+h2{margin:0 0 12px;font-size:18px;letter-spacing:1px;color:#9fc3c8}
+#out{background:#163b46;border:1px solid #2b5a66;border-radius:12px;padding:12px;max-width:700px;margin:auto}
+#out p{margin:4px}
+.code{font:bold 80px ui-monospace,monospace;color:#4fd1d9}
+button{font-size:17px;padding:10px 22px;background:#1f5663;color:#fff;border:1px solid #4fd1d9;border-radius:8px}
+#map{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#map{border-radius:12px;border-color:#2b5a66!important}
+#pos,#status,#ap{color:#9fc3c8;font-size:14px}
+small{color:#ffb347}</style></head><body>
 <h2>CPDLC Finder</h2><div id="out">Waiting for GPS…</div><p id="pos"></p>
 <canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas>
-<p>Zoom in <input id="z" type="range" min="4" max="60" value="20"> Zoom out</p><p id="ap">Loading airports…</p><p id="status">Loading FIR map…</p>
+<p><button id="me">Center on me</button></p><p id="ap">Loading airports…</p><p id="status">Loading FIR map…</p>
 <button onclick="load(true);loadMap(true)">Refresh data</button>
 <p><small>Reference only. Not for navigation. Verify with AIP / charts / ATC.</small></p>
 <script>
@@ -57,7 +67,8 @@ navigator.geolocation.watchPosition(p=>{here=p;show()},
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 load();
 
-let land=[],air=[];
+let land=[],air=[],span=20,view=null;
+function center(){return view||(here?[here.coords.longitude,here.coords.latitude]:[25,35]);}
 const LAND="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson";
 const AIR="https://davidmegginson.github.io/ourairports-data/";
 async function get(u,refresh){
@@ -85,18 +96,34 @@ function nm(lon,lat){const d=Math.PI/180,{latitude:y,longitude:x}=here.coords;
 function draw(){
  const cv=$("map"),W=cv.clientWidth,H=cv.clientHeight,k=devicePixelRatio||1,g=cv.getContext("2d");
  cv.width=W*k;cv.height=H*k;g.scale(k,k);
- const lon=here?here.coords.longitude:25,lat=here?here.coords.latitude:35,s=W/$("z").value,q=Math.max(Math.cos(lat*Math.PI/180),.2);
+ const [lon,lat]=center(),s=W/span,q=Math.max(Math.cos(lat*Math.PI/180),.2);
  const X=v=>W/2+(v-lon)*s,Y=v=>H/2-(v-lat)*s/q;
  const path=f=>{const G=f.geometry;g.beginPath();for(const p of G.type==="Polygon"?[G.coordinates]:G.coordinates)for(const r of p){r.forEach((c,i)=>i?g.lineTo(X(c[0]),Y(c[1])):g.moveTo(X(c[0]),Y(c[1])));g.closePath();}};
- g.fillStyle="#cfe8f5";g.fillRect(0,0,W,H);
- g.lineWidth=.5;g.fillStyle="#d8ead0";g.strokeStyle="#777";for(const f of land){path(f);g.fill("evenodd");g.stroke();}
- g.lineWidth=1;g.strokeStyle="#2563eb";for(const f of areas){path(f);g.stroke();}
+ g.fillStyle="#0a1c24";g.fillRect(0,0,W,H);
+ g.lineWidth=.5;g.fillStyle="#1d414b";g.strokeStyle="#5d828a";for(const f of land){path(f);g.fill("evenodd");g.stroke();}
+ g.lineWidth=1;g.strokeStyle="#4fd1d9";for(const f of areas){path(f);g.stroke();}
  g.strokeStyle="#000";g.font="11px sans-serif";g.textAlign="center";
  for(const [code,x,y] of air){const px=X(x),py=Y(y);if(px<0||px>W||py<0||py>H)continue;
   g.beginPath();g.arc(px,py,4,0,7);g.fillStyle=here&&nm(x,y)<110?"#22a63a":"#fff";g.fill();g.stroke();
-  if($("z").value<15){g.fillStyle="#000";g.fillText(code,px,py-7);}}
- if(here){g.beginPath();g.arc(W/2,H/2,7,0,7);g.fillStyle="#dc2626";g.fill();}
+  g.fillStyle="#e8f1f2";g.fillText(code,px,py-7);}
+ if(here){g.beginPath();g.arc(X(here.coords.longitude),Y(here.coords.latitude),7,0,7);g.fillStyle="#ff4d5e";g.fill();}
 }
-$("z").oninput=draw;addEventListener("resize",draw);
+addEventListener("resize",draw);
+const cv=$("map"),fingers=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
+cv.onpointermove=e=>{
+ if(!fingers.has(e.pointerId))return;
+ const mid=()=>{const p=[...fingers.values()].slice(0,2);return p.length<2?[...p[0],0]:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])];};
+ const a=mid();fingers.set(e.pointerId,[e.clientX,e.clientY]);const b=mid();
+ let [lon,lat]=center();
+ const q=Math.max(Math.cos(lat*Math.PI/180),.2);
+ lon-=(b[0]-a[0])*span/cv.clientWidth;
+ lat+=(b[1]-a[1])*span/cv.clientWidth*q;
+ view=[lon,Math.max(-80,Math.min(80,lat))];
+ if(a[2]&&b[2])span=Math.max(2,Math.min(90,span*a[2]/b[2]));
+ draw();
+};
+$("me").onclick=()=>{view=null;draw();};
 loadMap();
 </script></body></html>
