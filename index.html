@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><title>CPDLC Finder</title>
 <meta name="theme-color" content="#0d252e"><style>
 :root{color-scheme:dark}
@@ -18,11 +18,22 @@ small{color:#ffb347}#wrap{position:relative;max-width:700px;margin:auto}
 #side[hidden]{display:none}
 #side h3{margin:4px 0;font:bold 24px ui-monospace,monospace;color:#4fd1d9}
 #close{float:right;padding:4px 10px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+h2,p{margin:0}
+#out{max-width:none;width:100%;box-sizing:border-box;padding:6px;margin:0}
+#out h1{margin:0;font-size:28px}
+.code{font-size:48px;line-height:1.1}
+#wrap{flex:1;min-height:0;max-width:none;width:100%;margin:0}
+#map{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;box-sizing:border-box}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+button{font-size:15px;padding:6px 14px}
+#pos,#status,#ap,small{font-size:12px}
 </style></head><body>
-<h2>CPDLC Finder</h2><div id="out">Waiting for GPS…</div><p id="pos"></p>
+<h2>CPDLC Finder</h2><div id="out">Waiting for GPS…</div>
 <div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p></aside></div>
-<p><button id="me">Center on me</button></p><p id="ap">Loading airports…</p><p id="status">Loading FIR map…</p>
-<button onclick="load(true);loadMap(true)">Refresh data</button>
+<div class="row"><p id="pos"></p><p id="status">Loading FIR map…</p><p id="ap">Loading airports…</p></div>
+<div class="row"><button id="me">Center on me</button><button onclick="load(true);loadMap(true)">Refresh data</button></div>
 <p><small>Reference only. Not for navigation. Verify with AIP / charts / ATC.</small></p>
 <script>
 const logons={
@@ -118,7 +129,7 @@ function draw(){
   g.fillStyle="#e8f1f2";g.fillText(code,px,py-7);}
  if(here){g.beginPath();g.arc(X(here.coords.longitude),Y(here.coords.latitude),7,0,7);g.fillStyle="#ff4d5e";g.fill();}
 }
-addEventListener("resize",draw);
+new ResizeObserver(()=>draw()).observe($("wrap"));
 const cv=$("map"),fingers=new Map();
 let tap=null,picked=null;
 function info(){
