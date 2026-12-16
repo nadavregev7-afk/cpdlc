@@ -12,9 +12,15 @@ button{font-size:17px;padding:10px 22px;background:#1f5663;color:#fff;border:1px
 #map{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #map{border-radius:12px;border-color:#2b5a66!important}
 #pos,#status,#ap{color:#9fc3c8;font-size:14px}
-small{color:#ffb347}</style></head><body>
+small{color:#ffb347}#wrap{position:relative;max-width:700px;margin:auto}
+#map{display:block}
+#side{position:absolute;top:0;right:0;bottom:0;width:42%;max-width:240px;overflow:auto;padding:8px;box-sizing:border-box;background:#163b46f2;border-left:2px solid #4fd1d9;border-radius:0 12px 12px 0;text-align:left;font-size:14px}
+#side[hidden]{display:none}
+#side h3{margin:4px 0;font:bold 24px ui-monospace,monospace;color:#4fd1d9}
+#close{float:right;padding:4px 10px}
+</style></head><body>
 <h2>CPDLC Finder</h2><div id="out">Waiting for GPS…</div><p id="pos"></p>
-<canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas>
+<div id="wrap"><canvas id="map" style="width:100%;max-width:700px;aspect-ratio:5/4;border:1px solid gray"></canvas><aside id="side" hidden><button id="close" aria-label="Close">✕</button><h3 id="sc"></h3><p id="sn"></p><p id="sr"></p><p id="sd"></p></aside></div>
 <p><button id="me">Center on me</button></p><p id="ap">Loading airports…</p><p id="status">Loading FIR map…</p>
 <button onclick="load(true);loadMap(true)">Refresh data</button>
 <p><small>Reference only. Not for navigation. Verify with AIP / charts / ATC.</small></p>
@@ -85,15 +91,19 @@ async function loadMap(refresh){
  get(LAND,refresh).then(r=>r.json()).then(d=>{land=d.features;draw()}).catch(()=>{$("ap").textContent="Could not load map. Check internet."});
  try{
   const [a,r]=await Promise.all(["airports.csv","runways.csv"].map(n=>get(AIR+n,refresh).then(x=>x.text())));
-  const long=new Set(rows(r,["airport_ref","length_ft","closed"]).filter(x=>+x[1]>8000&&x[2]!=="1").map(x=>x[0]));
-  air=rows(a,["id","ident","type","latitude_deg","longitude_deg"]).filter(x=>long.has(x[0])&&x[2]!=="closed").map(x=>[x[1],+x[4],+x[3]]);
-  $("ap").textContent=air.length+" airports with runway over 8000 ft";draw();
+  const long=new Set(),count={};
+  for(const [id,len,closed] of rows(r,["airport_ref","length_ft","closed"])){
+   if(closed==="1")continue;count[id]=(count[id]||0)+1;if(+len>8000)long.add(id);}
+  air=rows(a,["id","ident","type","latitude_deg","longitude_deg","name","scheduled_service"])
+   .filter(x=>long.has(x[0])&&x[2]!=="closed"&&x[6]==="yes").map(x=>[x[1],+x[4],+x[3],count[x[0]],x[5]]);
+  $("ap").textContent=air.length+" civil airports (scheduled service), runway over 8000 ft";draw();
  }catch(e){$("ap").textContent="Could not load airports. Check internet.";}
 }
 function nm(lon,lat){const d=Math.PI/180,{latitude:y,longitude:x}=here.coords;
  const h=Math.sin((lat-y)*d/2)**2+Math.cos(y*d)*Math.cos(lat*d)*Math.sin((lon-x)*d/2)**2;
  return 2*3440.065*Math.asin(Math.sqrt(h));}
 function draw(){
+ info();
  const cv=$("map"),W=cv.clientWidth,H=cv.clientHeight,k=devicePixelRatio||1,g=cv.getContext("2d");
  cv.width=W*k;cv.height=H*k;g.scale(k,k);
  const [lon,lat]=center(),s=W/span,q=Math.max(Math.cos(lat*Math.PI/180),.2);
@@ -110,7 +120,27 @@ function draw(){
 }
 addEventListener("resize",draw);
 const cv=$("map"),fingers=new Map();
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);};
+let tap=null,picked=null;
+function info(){
+ $("side").hidden=!picked;if(!picked)return;
+ const [code,x,y,n,name]=picked;
+ $("sc").textContent=code;$("sn").textContent=name;
+ $("sr").textContent="Runways: "+n;
+ $("sd").textContent="Distance: "+(here?Math.round(nm(x,y))+" NM":"waiting for GPS");
+}
+$("close").onclick=()=>{picked=null;info();};
+cv.addEventListener("pointerup",e=>{
+ if(!tap||Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)return;
+ const box=cv.getBoundingClientRect(),[lon,lat]=center(),k=box.width/span,q=Math.max(Math.cos(lat*Math.PI/180),.2);
+ let best=22;
+ picked=null;
+ for(const a of air){
+  const d=Math.hypot(box.width/2+(a[1]-lon)*k-(e.clientX-box.left),box.height/2-(a[2]-lat)*k/q-(e.clientY-box.top));
+  if(d<best){best=d;picked=a;}
+ }
+ info();
+});
+cv.onpointerdown=e=>{tap=fingers.size?null:[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);};
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
 cv.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return;
