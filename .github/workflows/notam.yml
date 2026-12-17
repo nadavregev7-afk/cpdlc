@@ -6,7 +6,7 @@ on:
         description: "Most pages to download (each page costs 2 credits)"
         default: "60"
   schedule:
-    - cron: "17 2 * * 1"
+    - cron: "0 3 * * 0,3"
 permissions:
   contents: write
 jobs:
