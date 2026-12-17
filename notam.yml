@@ -36,6 +36,18 @@ jobs:
                           continue
                       raise SystemExit("NOTAM service answered %s: check the NOTAC_KEY secret" % e.code)
               raise SystemExit("NOTAM service kept refusing (rate limit)")
+          WANT = {"RUNWAY", "RWY_COND", "NAVAID", "FUEL_SVC"}
+          seen = {}
+          def norm(v):
+              return "".join(ch if ch.isalnum() else "_" for ch in str(v).strip().upper())
+          def wanted(cat):
+              cat = cat or {}
+              if not isinstance(cat, dict):
+                  cat = {"code": cat}
+              vals = [norm(v) for v in cat.values() if isinstance(v, (str, int))]
+              for v in vals:
+                  seen[v] = seen.get(v, 0) + 1
+              return any(v in WANT for v in vals)
           def short(s, n):
               s = (s or "").strip()
               return s if len(s) <= n else s[:n] + "…"
@@ -48,6 +60,8 @@ jobs:
                       c = r.get("location_code")
                       if c not in out or len(out[c]) >= 15:
                           continue
+                      if not wanted(r.get("category")):
+                          continue
                       reading = (r.get("readings") or [{}])[0].get("short")
                       out[c].append({
                           "n": r.get("number"),
@@ -59,10 +73,12 @@ jobs:
                       })
                   url = data.get("next")
           total = sum(len(v) for v in out.values())
-          assert total, "no NOTAMs received"
+          print("categories seen:", dict(sorted(seen.items())))
+          assert total, "no NOTAMs in the wanted categories. See 'categories seen' above"
           stamp = time.strftime("%d %b %H:%MZ", time.gmtime())
           note = "" if left > 0 else " (page limit reached, some airports may be incomplete)"
           json.dump({"updated": stamp + note, "notams": {k: v for k, v in out.items() if v}}, open("notams.json", "w"), separators=(",", ":"))
+          print("kept only", sorted(WANT))
           print("saved", total, "NOTAMs; pages left", left)
           EOF
       - name: Save
