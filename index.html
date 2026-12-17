@@ -27,6 +27,10 @@ header{display:flex;align-items:stretch;height:56px;flex:none;background:var(--p
 #menu button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:88px;padding:0 6px;font-size:10.5px;font-weight:600;letter-spacing:.06em;line-height:1.2;text-align:center;color:var(--mu);border-bottom:1px solid var(--line)}
 #menu button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #menu button:active{background:var(--raise)}
+#menu #rf{margin-top:auto;height:92px;border-top:1px solid var(--line)}
+#menu #rf small{margin-top:-4px;font:500 10px var(--mono);letter-spacing:0;color:var(--mu)}
+#menu #rf.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 #menu button.on{color:var(--tx);background:var(--raise)}
 #menu button.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cy)}
 #wrap{flex:1;min-width:0;position:relative;background:var(--sea)}
@@ -101,7 +105,7 @@ footer{display:flex;align-items:center;gap:24px;flex:none;height:30px;padding:0 
 footer .disc{margin-left:auto;font-family:var(--ui);color:var(--amb)}
 </style></head><body>
 <header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div class="meta"><span id="utc">--:--:--Z</span><span id="acc">No GPS fix</span></div></header>
-<div id="main"><nav id="menu"><button class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>MAP</button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="1.8"/><path d="M8 8.5a5.7 5.7 0 0 0 0 8M16 8.5a5.7 5.7 0 0 1 0 8M5 5.5a9.8 9.8 0 0 0 0 14M19 5.5a9.8 9.8 0 0 1 0 14"/></svg>COM</button><button><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3L15.6 10.6"/></svg>PREFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.8-4.8V3.6a1.4 1.4 0 0 0-2.8 0v5.3L2.6 13.7v1.8l7.8-2.3v4.6l-2 1.5v1.5l3.6-.9 3.6.9v-1.5l-2-1.5v-4.6z"/></svg>INFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M9.5 5H19v9.5"/></svg>MANEUVERS</button><button><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>COLD WEATHER OPS</button></nav><div id="wrap"><canvas id="map"></canvas><aside id="card" hidden><button class="x" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="sc"></h3><p id="sn"></p><dl><div><dt>Runways</dt><dd id="sr"></dd></div><div><dt>Elevation</dt><dd id="se"></dd></div><div><dt>Distance</dt><dd id="sd"></dd></div></dl><h4 id="sh">METAR</h4><dl id="wx"></dl><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button class="x" id="px" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="pt"></h3><div id="pc"></div></section><button class="ctl" id="ter" aria-label="Terrain layer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 19 9 8l4 6.5 2.5-3.5 6 8z"/><path d="M7.2 11.2 9 13l1.8-1.6"/></svg></button><button class="ctl" id="poi" aria-label="Interesting sites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 12v6M10 12v6M14 12v6M18.5 12v6M3.5 20.5h17"/></svg></button><div id="greet" hidden><button class="x" id="gx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="gt"></h3><p id="gs"></p><div id="gb"></div></div><button class="ctl" id="me" aria-label="Center on my position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
+<div id="main"><nav id="menu"><button class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>MAP</button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="1.8"/><path d="M8 8.5a5.7 5.7 0 0 0 0 8M16 8.5a5.7 5.7 0 0 1 0 8M5 5.5a9.8 9.8 0 0 0 0 14M19 5.5a9.8 9.8 0 0 1 0 14"/></svg>COM</button><button><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3L15.6 10.6"/></svg>PREFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.8-4.8V3.6a1.4 1.4 0 0 0-2.8 0v5.3L2.6 13.7v1.8l7.8-2.3v4.6l-2 1.5v1.5l3.6-.9 3.6.9v-1.5l-2-1.5v-4.6z"/></svg>INFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M9.5 5H19v9.5"/></svg>MANEUVERS</button><button><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>COLD WEATHER OPS</button><button id="rf" aria-label="Refresh METAR and NOTAMs"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg>REFRESH<small id="rft">never</small></button></nav><div id="wrap"><canvas id="map"></canvas><aside id="card" hidden><button class="x" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="sc"></h3><p id="sn"></p><dl><div><dt>Runways</dt><dd id="sr"></dd></div><div><dt>Elevation</dt><dd id="se"></dd></div><div><dt>Distance</dt><dd id="sd"></dd></div></dl><h4 id="sh">METAR</h4><dl id="wx"></dl><p id="sa"></p><a id="sl" target="_blank" rel="noopener">Open source data</a><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button class="x" id="px" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="pt"></h3><div id="pc"></div></section><button class="ctl" id="ter" aria-label="Terrain layer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 19 9 8l4 6.5 2.5-3.5 6 8z"/><path d="M7.2 11.2 9 13l1.8-1.6"/></svg></button><button class="ctl" id="poi" aria-label="Interesting sites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 12v6M10 12v6M14 12v6M18.5 12v6M3.5 20.5h17"/></svg></button><div id="greet" hidden><button class="x" id="gx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="gt"></h3><p id="gs"></p><div id="gb"></div></div><button class="ctl" id="me" aria-label="Center on my position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
 <footer><span id="pos">Waiting for GPS…</span><span id="status">Loading FIR map…</span><span id="ap">213 airports</span><span class="disc">Reference only. Not for navigation. Verify with AIP / charts / ATC.</span></footer>
 <script>
 const logons={
@@ -149,7 +153,6 @@ function show(){
  }).join("")||`<span class="cell"><b class="dim">No FIR</b><small>Outside the saved FIR map</small></span>`;
  $("pos").textContent=`${y.toFixed(3)}, ${x.toFixed(3)}`;$("acc").textContent="GPS ±"+Math.round(m)+" m";
 }
-setTimeout(syncMetars,2500);setInterval(()=>{if(Date.now()-lastSync>18e5)syncMetars();},6e4);addEventListener("online",()=>setTimeout(syncMetars,1500));
 navigator.geolocation.watchPosition(p=>{here=p;show()},
  ()=>{$("status").textContent="Location error: allow location for Safari in Settings."},{enableHighAccuracy:true});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
@@ -312,36 +315,35 @@ function saveMetar(code,m){
 function persistMetars(){try{localStorage.setItem(MKEY,JSON.stringify(MS));}catch(e){}}
 function ageText(m){const mins=Math.round((Date.now()-obsTime(m))/6e4);
  return mins<60?mins+" min ago":mins<2880?Math.floor(mins/60)+" h "+mins%60+" min ago":Math.floor(mins/1440)+" days ago";}
-// bulk copy from the repository (all airports in one file) + live top-up of the airports near you
-let syncing=false,lastSync=0;
-async function syncMetars(){
- if(syncing||!navigator.onLine)return;syncing=true;
+// REFRESH button: the only place that downloads METARs and NOTAMs
+let refreshing=false;
+const rfLabel=t=>{$("rft").textContent=t;};
+function rfShow(){let t=0;try{t=+localStorage.getItem("flightapp.refreshed")||0;}catch(e){}
+ rfLabel(t?new Date(t).toISOString().slice(11,16)+"Z":"never");}
+async function refreshAll(){
+ if(refreshing)return;
+ if(!navigator.onLine){rfLabel("offline");return;}
+ refreshing=true;$("rf").classList.add("busy");rfLabel("loading");
+ const user=location.hostname.split(".")[0],repo=location.pathname.split("/")[1],base=`https://raw.githubusercontent.com/${user}/${repo}/main/`;
+ let ok=0;
  try{
-  const user=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
-  try{
-   const r=await fetch(`https://raw.githubusercontent.com/${user}/${repo}/main/metar.json`,{cache:"no-store",signal:AbortSignal.timeout(15000)});
-   if(r.ok){const d=await r.json();for(const c in d.metars||{})saveMetar(c,d.metars[c]);}
-  }catch(e){}
-  if(here){
+  const jobs=[];
+  jobs.push((async()=>{ // all METARs from the repository copy
+   const r=await fetch(base+"metar.json",{cache:"no-store",signal:AbortSignal.timeout(20000)});
+   if(r.ok){const d=await r.json();for(const c in d.metars||{})saveMetar(c,d.metars[c]);ok++;}
+  })().catch(()=>{}));
+  jobs.push((async()=>{ // NOTAMs, kept in the offline cache
+   const r=await fetch(base+"notams.json",{cache:"no-store",signal:AbortSignal.timeout(30000)});
+   if(r.ok){const c=await caches.open("fir");await c.put(base+"notams.json",r);ok++;}
+  })().catch(()=>{}));
+  if(here){ // newer live METARs for airports near you
    const near=AIRPORTS.filter(a=>nm(a[1],a[2])<110).map(a=>a[0]).slice(0,30);
-   await Promise.all(near.map(async c=>{try{const r=await fetch("https://metar.vatsim.net/"+c,{cache:"no-store",signal:AbortSignal.timeout(10000)});if(r.ok)saveMetar(c,await r.text());}catch(e){}}));
+   jobs.push(...near.map(c=>(async()=>{const r=await fetch("https://metar.vatsim.net/"+c,{cache:"no-store",signal:AbortSignal.timeout(10000)});if(r.ok&&saveMetar(c,await r.text()))ok++;})().catch(()=>{})));
   }
-  persistMetars();lastSync=Date.now();
- }finally{syncing=false;}
-}
-async function getMetar(code,opt,stamp){
- try{
-  const r=await fetch("https://metar.vatsim.net/"+code,opt());
-  const m=r.ok?(await r.text()).trim():"";
-  if(saveMetar(code,m)){persistMetars();return MS[code]+"\n\nObserved "+ageText(MS[code])+". Source: VATSIM relay"+stamp();}
- }catch(e){}
- try{
-  const user=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
-  const r=await fetch(`https://raw.githubusercontent.com/${user}/${repo}/main/metar.json`,opt());
-  if(r.ok){const d=await r.json();for(const c in d.metars||{})saveMetar(c,d.metars[c]);persistMetars();}
- }catch(e){}
- if(MS[code])return MS[code]+"\n\nObserved "+ageText(MS[code])+". Source: saved copy. Check the time in the report.";
- return "No METAR available for this airport yet. It will be saved when the iPad is next online.";
+  await Promise.all(jobs);persistMetars();
+  if(ok){try{localStorage.setItem("flightapp.refreshed",Date.now());}catch(e){}rfShow();}else rfLabel("failed");
+ }finally{refreshing=false;$("rf").classList.remove("busy");}
+ if(asked){getAtis(asked);getNotams(asked);}
 }
 // NOTAMs: read the copy that your GitHub repository keeps (notams.json), newest copy first, saved copy if offline
 async function getNotams(code){
@@ -350,28 +352,22 @@ async function getNotams(code){
  const user=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
  const url=`https://raw.githubusercontent.com/${user}/${repo}/main/notams.json`;
  let d=null,why="";
- try{
-  const c=await caches.open("fir");
-  try{const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!r.ok){why="GitHub answered "+r.status+(r.status===404?" (file notams.json not found in the repository)":"");throw 0;}await c.put(url,r.clone());d=await r.json();}
-  catch(e){if(!why)why="Could not reach GitHub (offline or blocked).";const r=await c.match(url);if(r){d=await r.json();why="";}}
- }catch(e){why=why||"Storage error: "+e;}
+ try{const c=await caches.open("fir"),r=await c.match(url);if(r)d=await r.json();else why="Nothing saved yet. Press REFRESH (needs internet).";}catch(e){why="Storage error: "+e;}
  if(asked!==code)return;
- if(!d)return say("NOTAMs not available. "+why+"<br><small>Looked for: "+url+"</small>");
+ if(!d)return say("NOTAMs not available. "+why);
  const list=(d.notams||{})[code]||[];
  const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
  const day=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"UTC"}):"PERM";
  $("nh").textContent="NOTAMs ("+list.length+")";
  box.innerHTML=(list.length?list.map(n=>`<div class="n${/runway|clsd|closed/i.test((n.c||"")+" "+(n.x||""))?" hot":""}"><b>${esc(n.n)}</b> · ${esc(n.c||"")}<small>${day(n.f)} – ${n.t?day(n.t)+" UTC":"permanent"}</small>${n.r?esc(n.r)+"<code>"+esc(n.x)+"</code>":"<code>"+esc(n.x)+"</code>"}</div>`).join(""):`<p class="m">No active NOTAMs in the saved copy.</p>`)
-  +`<p class="m">Saved copy from ${esc(d.updated)}. Unofficial and may be out of date. Always get the official NOTAMs and briefing.</p>`;
+  +`<p class="m">Saved copy from ${esc(d.updated)}. Press REFRESH for the latest. Unofficial and may be out of date. Always get the official NOTAMs and briefing.</p>`;
 }
 // Weather for the tapped airport: the latest METAR
 async function getAtis(code){
  const opt=()=>({cache:"no-store",signal:AbortSignal.timeout(10000)});
  const stamp=()=>"\n\nFetched "+new Date().toISOString().slice(11,16)+"Z. Unofficial: check official sources.";
  $("sl").href="https://metar.vatsim.net/"+encodeURIComponent(code);$("sh").textContent="METAR";$("nh").textContent="NOTAMs";atis="Loading…";metarRaw="";
- let text;
- if(navigator.onLine)text=await getMetar(code,opt,stamp);
- else text=MS[code]?MS[code]+"\n\nOffline. Saved copy, observed "+ageText(MS[code])+". Check the time in the report; unofficial.":"Offline, and no METAR has been saved for this airport yet. Open the app online once to save them.";
+ const text=MS[code]?MS[code]+"\n\nSaved copy, observed "+ageText(MS[code])+". Press REFRESH for the latest. Unofficial: check official sources.":"No METAR saved for this airport yet. Press REFRESH (needs internet).";
  if(asked===code){atis=text;const first=(text.split("\n")[0]||"").trim();metarRaw=/\d{6}Z/.test(first)?first:"";info();}
 }
 // OTHER frequencies: your own numbers, kept on the iPad
@@ -394,7 +390,7 @@ function showCard(p){
  $("ct").textContent=p[0];$("ck").textContent={s:"Point of interest",h:"Historic place",k:"Ski resort",r:"Religious place"}[p[3]];$("cf").textContent=p[4];
 }
 $("cx").onclick=()=>showCard(null);
-const tabs=[...$("menu").querySelectorAll("button")],mapTab=tabs[0];
+const tabs=[...$("menu").querySelectorAll("button:not(#rf)")],mapTab=tabs[0];
 const lit=t=>tabs.forEach(b=>b.classList.toggle("on",b===t));
 for(const b of tabs)b.onclick=()=>{
  lit(b);
@@ -534,6 +530,7 @@ cv.onpointermove=e=>{
 };
 $("poi").onclick=()=>{showSights=!showSights;$("poi").setAttribute("aria-pressed",showSights);if(!showSights)showCard(null);draw();};
 $("ter").setAttribute("aria-pressed",showTer);
+$("rf").onclick=refreshAll;rfShow();
 $("ter").onclick=()=>{showTer=!showTer;$("ter").setAttribute("aria-pressed",showTer);try{localStorage.setItem("flightapp.terrain",showTer?"on":"off");}catch(e){}draw();};
 $("me").onclick=()=>{view=null;draw();};
 loadMap();
