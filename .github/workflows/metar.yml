@@ -1,0 +1,35 @@
+name: metar
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch METARs from NOAA
+        run: |
+          python3 - <<'EOF'
+          import csv, gzip, io, json, time, urllib.request
+          codes = set("LATI UDYZ LOWG LOWK LOWL LOWS LOWW UBBB OBBI UMGG UMMS EBBR EBLG EBOS LBBG LBPD LBSF LBWN LDDU LDRI LDSP LDZA LDZD LCLK LCPH LKMT LKPR EKCH HECA HEGN HELX HESH HESN EFHK EFIV EFJY EFKT EFOU EFRO EFTU LFLL LFLS LFML LFMN LFMT LFPG LFPO LFQQ LFSB LFST UGKO UGSB UGTB EDDB EDDC EDDF EDDH EDDK EDDL EDDM EDDN EDDP EDDS EDFH LGAV LGIR LGKL LGKO LGKP LGKR LGMK LGRP LGRX LGSR LGTS LGZA LHBP LHDC EIDW EINN LLBG LLER LIBD LIBG LIBP LIBR LICA LICB LICC LICJ LIEA LIEE LIMC LIME LIMF LIMZ LIPE LIPH LIPO LIPQ LIPR LIPX LIPY LIPZ LIRA LIRF LIRN LIRP LIRZ OJAI OJAQ EVRA GLRB EYKA EYSA EYVI ELLX LMML LUKK LYPG LYTV GMME GMMN GMMX EHAM EHRD EHWO ENAL ENBO ENBR ENGM ENZV OOMS OOSA EPGD EPKK EPKT EPLB EPLL EPPO EPRZ EPWA EPWR LPFR LPPR LPPT LRCK LRBC LROP LRTM LRTR OEDF OEJN OERK OESK OEGS LYBE LZIB LZKZ LZTT LJLJ LEAL LEAM LEAS LEBB LEBL LECH LEGE LEIB LELN LEMD LEMG LEPA LEPP LERS LEST LEVC LEVD LEVT LEXJ LEZG LEZL ESGG ESMS ESNZ ESPA ESSA LSGG LSZH LTAC LTAF LTAI LTBJ LTBS LTCG LTFJ LTFM OMAA OMAD OMAL OMDB OMDW OMRK EGBB EGCC EGGW EGKK EGLL EGPF EGPK EGPO EGSH EGSS".split())
+          url = "https://aviationweather.gov/data/cache/metars.cache.csv.gz"
+          req = urllib.request.Request(url, headers={"User-Agent": "flight-app"})
+          text = gzip.decompress(urllib.request.urlopen(req, timeout=60).read()).decode("utf-8", "replace")
+          lines = text.splitlines()
+          start = next(i for i, l in enumerate(lines) if l.startswith("raw_text"))
+          rows = csv.DictReader(io.StringIO("\n".join(lines[start:])))
+          metars = {r["station_id"]: r["raw_text"] for r in rows if r["station_id"] in codes}
+          assert metars, "no METARs found"
+          stamp = time.strftime("%d %b %H:%MZ", time.gmtime())
+          json.dump({"updated": stamp, "metars": metars}, open("metar.json", "w"))
+          EOF
+      - name: Save
+        run: |
+          git config user.name "metar-bot"
+          git config user.email "metar-bot@users.noreply.github.com"
+          git add metar.json
+          git commit -m "Update METARs" || exit 0
+          git push
