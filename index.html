@@ -1,7 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FLIGHT APP"><title>FLIGHT APP</title>
-<meta name="theme-color" content="#0b2630"><style>
+<meta name="theme-color" content="#0b2630">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png"><style>
 :root{color-scheme:dark;--sea:#091f27;--base:#0b2630;--panel:#102f3b;--raise:#174250;--line:#2a5967;--tx:#e7eff0;--mu:#86a9af;--amb:#f5b942;--cy:#56c7cf;--go:#5bd48a;--dw:min(46%,350px);
 --ui:-apple-system,"SF Pro Text",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
 *{box-sizing:border-box}
@@ -42,7 +45,7 @@ header{display:flex;align-items:stretch;height:56px;flex:none;background:var(--p
 #poi{bottom:55px;border-radius:0}
 #me{bottom:12px;border-radius:0 0 3px 3px}
 #ter,#poi{border-bottom-color:var(--line)}
-#ter[aria-pressed=true],#poi[aria-pressed=true]{background:var(--cy);border-color:var(--cy);color:var(--base)}
+#ter[aria-pressed=true],#poi[aria-pressed=true],#me[aria-pressed=true]{background:var(--cy);border-color:var(--cy);color:var(--base)}
 #side:not([hidden])~.ctl,#card:not([hidden])~.ctl{right:calc(var(--dw) + 12px)}
 #side,#card{position:absolute;top:0;right:0;bottom:0;width:var(--dw);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border-left:1px solid var(--line);padding:18px 20px 24px}
 #side[hidden],#card[hidden],#page[hidden]{display:none}
@@ -101,10 +104,66 @@ dd{text-align:right}
 .g b{display:block;font-size:20px;font-weight:600}
 .g small{font-size:12.5px;color:var(--mu)}
 #out{cursor:pointer}
+#nx{display:flex;align-items:center;gap:22px;padding:0 20px;border-left:1px solid var(--line);white-space:nowrap}
+#nx[hidden]{display:none}
+#nx .nxc{color:var(--cy)}
+.tag{font-style:normal;align-self:center;padding:2px 8px;border:1px solid var(--line);border-radius:2px;font-size:11px;font-weight:600;color:var(--mu)}
+.tag.nt{color:var(--cy);border-color:var(--cy)}
+.cell small .p{display:none}
 footer{display:flex;align-items:center;gap:24px;flex:none;height:30px;padding:0 18px;background:var(--panel);border-top:1px solid var(--line);font:11.5px var(--mono);color:var(--mu);white-space:nowrap;overflow:hidden}
 footer .disc{margin-left:auto;font-family:var(--ui);color:var(--amb)}
+
+/* ---- Phone layout (portrait, narrow screens) ---- */
+@media (max-width:700px){
+ header{height:50px}
+ .brand{display:none}
+ #out{gap:18px;padding:0 12px}
+ .cell b{font-size:17px}
+ .cell small{display:none}
+ .cell:nth-of-type(n+3){display:none}
+ .meta{padding:0 12px}
+ #nx{gap:0;padding:0 10px}
+ .tag{display:none}
+ #nx .cell:first-of-type:not(:last-of-type){display:none}
+ #out .cell:first-of-type small,#nx .cell small{display:block;font-size:10px}
+ #out .cell small .d,#nx .cell small .d,#nx .lbl,#nx .nm{display:none}
+ #out .cell small .p,#nx .cell small .p{display:inline}
+ #nx .cell:last-of-type small::before{content:"Next · "}
+ #out{gap:12px}
+ #utc{font-size:15px}
+ #acc{display:none}
+ #main{flex-direction:column-reverse}
+ #menu{width:100%;height:62px;flex-direction:row;border-right:0;border-top:1px solid var(--line)}
+ #menu button,#menu #rf{flex:1 1 0;min-width:0;height:62px;gap:4px;padding:0 1px;font-size:8px;letter-spacing:0;border-bottom:0;border-right:1px solid var(--line)}
+ #menu button svg{width:21px;height:21px}
+ #menu button.on::before{left:0;right:0;top:0;bottom:auto;width:auto;height:3px}
+ #menu #rf{margin-top:0;border-top:0;border-right:0}
+ #menu #rf small{margin-top:-2px;font-size:8.5px}
+ .ctl{right:10px}
+ #side,#card{top:auto;left:0;width:100%;height:58%;border-left:0;border-top:1px solid var(--line);padding:16px 16px 22px;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+ #side:not([hidden])~.ctl,#card:not([hidden])~.ctl{display:none}
+ #sc{font-size:26px}
+ #page{padding:18px 16px}
+ #page h3{font-size:22px}
+ #page .x{top:12px;right:10px}
+ .grp{margin-top:20px}
+ .fr{padding:10px 0;font-size:16px;gap:14px}
+ .fr span{flex-basis:112px}
+ .fr.sub{padding-left:14px}
+ .fr.sub span{flex-basis:98px}
+ .fr b{font-size:21px}
+ #of{flex-wrap:wrap}
+ #of input{flex:1 1 100px}
+ #of input:last-of-type{flex:1 1 90px}
+ #of button{flex:1 1 100%}
+ #greet{width:calc(100% - 24px);max-height:calc(100% - 24px);padding:16px 16px 10px}
+ .g b{font-size:18px}
+ footer{height:auto;min-height:24px;padding:3px 12px;gap:0;white-space:normal;line-height:1.25}
+ footer #pos,footer #status,footer #ap{display:none}
+ footer .disc{margin-left:0;font-size:10px}
+}
 </style></head><body>
-<header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div class="meta"><span id="utc">--:--:--Z</span><span id="acc">No GPS fix</span></div></header>
+<header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div class="meta"><span id="utc">--:--:--Z</span><span id="acc">No GPS fix</span></div></header>
 <div id="main"><nav id="menu"><button class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>MAP</button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="1.8"/><path d="M8 8.5a5.7 5.7 0 0 0 0 8M16 8.5a5.7 5.7 0 0 1 0 8M5 5.5a9.8 9.8 0 0 0 0 14M19 5.5a9.8 9.8 0 0 1 0 14"/></svg>COM</button><button><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3L15.6 10.6"/></svg>PREFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.8-4.8V3.6a1.4 1.4 0 0 0-2.8 0v5.3L2.6 13.7v1.8l7.8-2.3v4.6l-2 1.5v1.5l3.6-.9 3.6.9v-1.5l-2-1.5v-4.6z"/></svg>INFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M9.5 5H19v9.5"/></svg>MANEUVERS</button><button><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>COLD WEATHER OPS</button><button id="rf" aria-label="Refresh METAR and NOTAMs"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg>REFRESH<small id="rft">never</small></button></nav><div id="wrap"><canvas id="map"></canvas><aside id="card" hidden><button class="x" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="sc"></h3><p id="sn"></p><h4 id="si">INFO</h4><dl><div><dt>Runways</dt><dd id="sr"></dd></div><div><dt>Elevation</dt><dd id="se"></dd></div><div><dt>Distance</dt><dd id="sd"></dd></div></dl><h4 id="sh">METAR</h4><dl id="wx"></dl><p id="sa"></p><h4 id="nh">NOTAMs</h4><div id="nl"></div></aside><section id="page" hidden><button class="x" id="px" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="pt"></h3><div id="pc"></div></section><button class="ctl" id="ter" aria-label="Terrain layer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 19 9 8l4 6.5 2.5-3.5 6 8z"/><path d="M7.2 11.2 9 13l1.8-1.6"/></svg></button><button class="ctl" id="poi" aria-label="Interesting sites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 12v6M10 12v6M14 12v6M18.5 12v6M3.5 20.5h17"/></svg></button><div id="greet" hidden><button class="x" id="gx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="gt"></h3><p id="gs"></p><div id="gb"></div></div><button class="ctl" id="me" aria-label="Center on my position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
 <footer><span id="pos">Waiting for GPS…</span><span id="status">Loading FIR map…</span><span id="ap">213 airports</span><span class="disc">Reference only. Not for navigation. Verify with AIP / charts / ATC.</span></footer>
 <script>
@@ -140,16 +199,42 @@ function inside(g,x,y){
 // Usual area control radio callsigns. Sectors vary: check charts.
 const CALL={"LCCC":"Nicosia","LGGG":"Athinai","LTBB":"Istanbul","LTAA":"Ankara","LLLL":"Tel Aviv","OLBB":"Beirut","OSTT":"Damascus","OJAC":"Amman","HECC":"Cairo","LMMM":"Malta","EGTT":"London","EGPX":"Scottish","EISN":"Shannon","LFFF":"Paris","LFMM":"Marseille","LFBB":"Bordeaux","LFRR":"Brest","LFEE":"Reims","LECM":"Madrid","LECB":"Barcelona","GCCC":"Canarias","LPPC":"Lisboa","EBBU":"Brussels","EKDK":"Copenhagen","ESAA":"Sweden","ENOR":"Norway","EETT":"Tallinn","EVRR":"Riga","EYVL":"Vilnius","LYBA":"Beograd","LAAA":"Tirana","LBSR":"Sofia","LRBB":"Bucuresti","LUUU":"Chisinau","UGGG":"Tbilisi","UDDD":"Yerevan","UBBA":"Baku","OBBB":"Bahrain","OEJD":"Jeddah","ORBB":"Baghdad","OIIX":"Tehran","HLLL":"Tripoli","DTTC":"Tunis","DAAA":"Alger","GMMM":"Casablanca","LIRR":"Roma","LIMM":"Milano","LIBB":"Brindisi","LSAS":"Swiss","LOVV":"Wien","EDGG":"Langen","EDMM":"München","EDWW":"Bremen","EDUU":"Rhein","EHAA":"Amsterdam","EPWW":"Warszawa","LKAA":"Praha","LZBB":"Bratislava","LHCC":"Budapest","LJLA":"Ljubljana","LDZO":"Zagreb","LQSB":"Sarajevo","LWSS":"Skopje","EDYY":"Maastricht"};
 const tick=()=>{$("utc").textContent=new Date().toISOString().slice(11,19)+"Z";};tick();setInterval(tick,1000);
+// Look ahead along the ground track: which FIR do we enter next, how far and how soon
+let trk=null,lastLA=0;
+function boxOf(f){if(f._b)return f._b;let a=1e9,b=1e9,c=-1e9,d=-1e9;
+ for(const p of f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates)for(const r of p)for(const q of r){if(q[0]<a)a=q[0];if(q[0]>c)c=q[0];if(q[1]<b)b=q[1];if(q[1]>d)d=q[1];}
+ return f._b=[a,b,c,d];}
+function firsAt(x,y){const o=[];for(const f of areas){const b=boxOf(f);if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inside(f.geometry,x,y))o.push(f.properties.id.slice(0,4));}return o;}
+function lookAhead(){
+ trk=null;const c=here&&here.coords;
+ if(!c||!areas.length||!(c.speed>1)||!Number.isFinite(c.heading)){$("nx").hidden=true;return;}
+ const kt=c.speed*1.944,maxNM=Math.max(40,Math.min(400,kt*1.5)),r=c.heading*Math.PI/180,cur=new Set(curFir);
+ let end=[c.longitude,c.latitude],cross=null;
+ for(let d=5;d<=maxNM;d+=5){
+  const y=c.latitude+d*Math.cos(r)/60,x=c.longitude+d*Math.sin(r)/(60*Math.max(Math.cos((c.latitude+y)/2*Math.PI/180),.2));
+  end=[x,y];
+  const ids=firsAt(x,y).filter(i=>!cur.has(i)),id=ids.find(i=>CALL[i]||logons[i])||ids[0];
+  if(id){cross={id,x,y,d};break;}
+ }
+ trk={end,cross};
+ const nx=$("nx");
+ if(!cross){nx.hidden=true;return;}
+ const mins=cross.d/kt*60,when=mins<1?"<1 min":Math.round(mins)+" min",id=cross.id;
+ nx.innerHTML='<em class="tag nt">Next</em>'+(CALL[id]?`<span class="cell"><b class="amb">${CALL[id]}</b><small><i class="d">Next FIR</i><i class="p">Next</i></small></span>`:"")
+  +`<span class="cell"><b class="mono nxc">${id.replace(/[^A-Z0-9]/g,"")}</b><small><i class="lbl">Next · ${logons[id]?"logon "+logons[id]+" · ":""}</i><i class="nm">${Math.round(cross.d)} NM · </i>${when}</small></span>`;
+ nx.hidden=false;
+}
 function show(){
  draw();
  if(!here||!areas.length)return;
  const {latitude:y,longitude:x,accuracy:m}=here.coords;
  const ids=[...new Set(areas.filter(f=>inside(f.geometry,x,y)).map(f=>f.properties.id.slice(0,4)))].sort();
  curFir=ids;
- $("out").innerHTML=ids.map(i=>{
-  const cs=CALL[i]?`<span class="cell"><b class="amb">${CALL[i]}</b><small>Radio callsign</small></span>`:"";
-  return cs+(logons[i]?`<span class="cell"><b class="mono">${i}</b><small>CPDLC logon · ${logons[i]}</small></span>`
-   :`<span class="cell"><b class="mono dim">${i.replace(/[^A-Z0-9]/g,"")}</b><small>${hints[i]||"No CPDLC logon in this app’s list"}</small></span>`);
+ if(Date.now()-lastLA>3000){lastLA=Date.now();lookAhead();draw();}
+ $("out").innerHTML=(ids.length?'<em class="tag">Current</em>':"")+ids.map(i=>{
+  const cs=CALL[i]?`<span class="cell"><b class="amb">${CALL[i]}</b><small><i class="d">Radio callsign</i><i class="p">Current</i></small></span>`:"";
+  return cs+(logons[i]?`<span class="cell"><b class="mono">${i}</b><small><i class="d">CPDLC logon · ${logons[i]}</i><i class="p">Current</i></small></span>`
+   :`<span class="cell"><b class="mono dim">${i.replace(/[^A-Z0-9]/g,"")}</b><small><i class="d">${hints[i]||"No CPDLC logon in this app’s list"}</i><i class="p">Current</i></small></span>`);
  }).join("")||`<span class="cell"><b class="dim">No FIR</b><small>Outside the saved FIR map</small></span>`;
  $("pos").textContent=`${y.toFixed(3)}, ${x.toFixed(3)}`;$("acc").textContent="GPS ±"+Math.round(m)+" m";
 }
@@ -158,8 +243,10 @@ navigator.geolocation.watchPosition(p=>{here=p;show()},
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 queueMicrotask(load);
 
-let land=[],air=[],span=20,view=null;
-function cx0(){const w=$("wrap").clientWidth,d=(!$("side").hidden||!$("card").hidden)?Math.min(w*.46,350):0;return (w-d)/2;}
+let land=[],air=[],span=matchMedia("(max-width:700px)").matches?9:20,view=null; // narrower start view on a phone
+const PHONE=matchMedia("(max-width:700px)"),sheetOpen=()=>!$("side").hidden||!$("card").hidden;
+function cx0(){const w=$("wrap").clientWidth;if(PHONE.matches)return w/2;const d=sheetOpen()?Math.min(w*.46,350):0;return (w-d)/2;}
+function cy0(h){return PHONE.matches&&sheetOpen()?h*.21:h/2;} // on a phone the details open as a bottom sheet (58% of the map), so the map centre moves up
 function center(){return view||(here?[here.coords.longitude,here.coords.latitude]:[25,35]);}
 const LAND="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson";
 // [code, lon, lat, runways, name, city, elevation ft] for the airports in airports.xlsx
@@ -235,7 +322,7 @@ function drawNow(){
  const cv=$("map"),W=cv.clientWidth,H=cv.clientHeight,k=devicePixelRatio||1,g=cv.getContext("2d");
  cv.width=W*k;cv.height=H*k;g.scale(k,k);
  const [lon,lat]=center(),s=W/span,q=Math.max(Math.cos(lat*Math.PI/180),.2);
- const C0=cx0(),X=v=>C0+(v-lon)*s,Y=v=>H/2-(v-lat)*s/q;
+ const C0=cx0(),X=v=>C0+(v-lon)*s,Y=v=>cy0(H)-(v-lat)*s/q;
  const path=f=>{const G=f.geometry;g.beginPath();for(const p of G.type==="Polygon"?[G.coordinates]:G.coordinates)for(const r of p){r.forEach((c,i)=>i?g.lineTo(X(c[0]),Y(c[1])):g.moveTo(X(c[0]),Y(c[1])));g.closePath();}};
  const SEA="#091f27",INK="#e7eff0",MUTE="#86a9af",GO="#5bd48a",CY="#56c7cf",AMB="#f5b942",SANS="-apple-system,system-ui,sans-serif",MONO="ui-monospace,Menlo,monospace";
  const text=(t,x,y,col,font)=>{g.font=font;g.lineJoin="round";g.lineWidth=3.5;g.strokeStyle=SEA;g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
@@ -287,9 +374,14 @@ function drawNow(){
  if(here){
   const {heading,speed}=here.coords;
   if(speed>1&&Number.isFinite(heading))course=heading;else if(speed!==null&&speed<=1)course=null;
+  if(trk&&course!==null){ // progress vector
+   const ox=X(here.coords.longitude),oy=Y(here.coords.latitude),ex=X(trk.end[0]),ey=Y(trk.end[1]);
+   g.save();g.setLineDash([9,6]);g.lineWidth=1.5;g.strokeStyle="rgba(245,185,66,.3)";g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.restore();
+   if(trk.cross){const cx=X(trk.cross.x),cy=Y(trk.cross.y);g.beginPath();g.arc(cx,cy,4.5,0,7);g.fillStyle="rgba(245,185,66,.55)";g.fill();text(trk.cross.id,cx,cy-11,"rgba(245,185,66,.8)","700 12px "+SANS);}
+  }
   g.save();g.translate(X(here.coords.longitude),Y(here.coords.latitude));g.fillStyle="#ff6b4a";g.strokeStyle=SEA;g.lineWidth=2;g.beginPath();
   if(course===null)g.arc(0,0,7,0,7);
-  else{g.rotate(course*Math.PI/180);g.moveTo(0,-15);g.lineTo(10,11);g.lineTo(0,6);g.lineTo(-10,11);g.closePath();}
+  else{g.rotate(course*Math.PI/180);g.moveTo(0,0);g.lineTo(10,26);g.lineTo(0,20);g.lineTo(-10,26);g.closePath();}
   g.stroke();g.fill();g.restore();
  }
  // scale bar
@@ -505,12 +597,12 @@ cv.addEventListener("pointerup",e=>{
  let best=22;
  picked=null;
  for(const a of air){
-  const d=Math.hypot(cx0()+(a[1]-lon)*k-(e.clientX-box.left),box.height/2-(a[2]-lat)*k/q-(e.clientY-box.top));
+  const d=Math.hypot(cx0()+(a[1]-lon)*k-(e.clientX-box.left),cy0(box.height)-(a[2]-lat)*k/q-(e.clientY-box.top));
   if(d<best){best=d;picked=a;}
  }
  let sight=null;
  if(showSights)for(const a of SIGHTS){
-  const d=Math.hypot(cx0()+(a[1]-lon)*k-(e.clientX-box.left),box.height/2-(a[2]-lat)*k/q-(e.clientY-box.top));
+  const d=Math.hypot(cx0()+(a[1]-lon)*k-(e.clientX-box.left),cy0(box.height)-(a[2]-lat)*k/q-(e.clientY-box.top));
   if(d<best){best=d;sight=a;}
  }
  if(sight)picked=null;
@@ -527,11 +619,12 @@ cv.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return;
  const mid=()=>{const p=[...fingers.values()].slice(0,2);return p.length<2?[...p[0],0]:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])];};
  const a=mid();fingers.set(e.pointerId,[e.clientX,e.clientY]);const b=mid();
+ if(follow&&fingers.size===1)setFollow(false);
  let [lon,lat]=center();
  const q=Math.max(Math.cos(lat*Math.PI/180),.2);
  lon-=(b[0]-a[0])*span/cv.clientWidth;
  lat+=(b[1]-a[1])*span/cv.clientWidth*q;
- view=[lon,Math.max(-80,Math.min(80,lat))];
+ if(!follow)view=[lon,Math.max(-80,Math.min(80,lat))];
  if(a[2]&&b[2])span=Math.max(2,Math.min(90,span*a[2]/b[2]));
  draw();
 };
@@ -540,6 +633,9 @@ $("ter").setAttribute("aria-pressed",showTer);
 $("rf").onclick=refreshAll;rfShow();
 setTimeout(syncMetars,2500);setInterval(()=>{if(Date.now()-lastSync>18e5)syncMetars();},6e4);addEventListener("online",()=>setTimeout(syncMetars,1500));
 $("ter").onclick=()=>{showTer=!showTer;$("ter").setAttribute("aria-pressed",showTer);try{localStorage.setItem("flightapp.terrain",showTer?"on":"off");}catch(e){}draw();};
-$("me").onclick=()=>{view=null;draw();};
+let follow=false;
+function setFollow(on){follow=on;$("me").setAttribute("aria-pressed",on);if(on)view=null;else view=center();draw();}
+$("me").setAttribute("aria-pressed","false");
+$("me").onclick=()=>setFollow(!follow);
 loadMap();
 </script></body></html>
