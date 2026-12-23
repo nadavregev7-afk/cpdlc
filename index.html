@@ -27,8 +27,8 @@ header{display:flex;align-items:stretch;height:56px;flex:none;background:var(--p
 .meta.frz{background:rgba(214,69,69,.28);box-shadow:inset 0 0 0 1px #d64545}
 #utc{font-size:15px;font-weight:600;line-height:1.15}
 #r1{display:flex;align-items:baseline;gap:10px;line-height:1.2}#pos2{font-size:11.5px;font-weight:400;color:var(--tx)}#acc{font-size:10.5px;color:var(--mu)}
-#alt{font-size:11.5px;line-height:1.2;color:var(--tx)}
-.meta.frz #acc{color:#ff8a8a;font-weight:700;letter-spacing:.08em}
+#r0{display:flex;align-items:baseline;gap:10px}#fz{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#ff8a8a}
+#r3{display:flex;align-items:baseline;gap:10px;line-height:1.2}#alt{font-size:11.5px;color:var(--tx)}#altacc{font-size:10.5px;color:var(--mu)}
 html,body{touch-action:pan-x pan-y}
 #main{flex:1;min-height:0;display:flex}
 #menu{width:92px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line)}
@@ -123,6 +123,7 @@ dd{text-align:right}
 .tag.nt{color:var(--cy);border-color:var(--cy)}
 .cell small .p{display:none}
 footer{display:flex;align-items:center;gap:24px;flex:none;height:30px;padding:0 18px;background:var(--panel);border-top:1px solid var(--line);font:11.5px var(--mono);color:var(--mu);white-space:nowrap;overflow:hidden}
+footer #pos,footer #status,footer #ap{display:none}
 footer .disc{margin-left:auto;font-family:var(--ui);color:var(--amb)}
 
 /* ---- Phone layout (portrait, narrow screens) ---- */
@@ -142,7 +143,7 @@ footer .disc{margin-left:auto;font-family:var(--ui);color:var(--amb)}
  #out .cell small .p,#nx .cell small .p{display:inline}
  #out{gap:12px}
  #utc{font-size:15px}
- #acc{display:none}#acc.f{display:inline}
+ #acc{display:none}
  #main{flex-direction:column-reverse}
  #menu{width:100%;height:62px;flex-direction:row;border-right:0;border-top:1px solid var(--line)}
  #menu button,#menu #rf{flex:1 1 0;min-width:0;height:62px;gap:4px;padding:0 1px;font-size:8px;letter-spacing:0;border-bottom:0;border-right:1px solid var(--line)}
@@ -174,7 +175,7 @@ footer .disc{margin-left:auto;font-family:var(--ui);color:var(--amb)}
  footer .disc{margin-left:0;font-size:10px}
 }
 </style></head><body>
-<header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div class="meta"><span id="utc">--:--:--Z</span><span id="r1"><span id="pos2"></span><span id="acc">No GPS fix</span></span><span id="alt"></span></div></header>
+<header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div class="meta"><span id="r0"><span id="fz"></span><span id="utc">--:--:--Z</span></span><span id="r1"><span id="pos2"></span><span id="acc">No GPS fix</span></span><span id="r3"><span id="alt"></span><span id="altacc"></span></span></div></header>
 <div id="main"><nav id="menu"><button class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>MAP</button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="1.8"/><path d="M8 8.5a5.7 5.7 0 0 0 0 8M16 8.5a5.7 5.7 0 0 1 0 8M5 5.5a9.8 9.8 0 0 0 0 14M19 5.5a9.8 9.8 0 0 1 0 14"/></svg>COM</button><button><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3L15.6 10.6"/></svg>PREFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.8-4.8V3.6a1.4 1.4 0 0 0-2.8 0v5.3L2.6 13.7v1.8l7.8-2.3v4.6l-2 1.5v1.5l3.6-.9 3.6.9v-1.5l-2-1.5v-4.6z"/></svg>INFLIGHT</button><button><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M9.5 5H19v9.5"/></svg>MANEUVERS</button><button><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>COLD WEATHER OPS</button><button id="rf" aria-label="Refresh METAR and NOTAMs"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg>REFRESH<small id="rft">never</small></button></nav><div id="wrap"><canvas id="map"></canvas><aside id="card" hidden><button class="x" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="sc"></h3><p id="sn"></p><h4 id="si">INFO</h4><dl><div><dt>Runways</dt><dd id="sr"></dd></div><div><dt>Elevation</dt><dd id="se"></dd></div><div><dt>Distance</dt><dd id="sd"></dd></div></dl><h4 id="sh">METAR</h4><dl id="wx"></dl><p id="sa"></p><h4 id="nh">NOTAMs</h4><div id="nl"></div><p class="m" id="onote" hidden>Non-company airport. Weather and NOTAMs are not loaded for it.</p></aside><section id="page" hidden><button class="x" id="px" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="pt"></h3><div id="pc"></div></section><button class="ctl" id="oth" aria-label="Non-company airports" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3v-3l5 3V6h3v14zM6.5 16.5h1M10.5 16.5h1M14.5 16.5h1"/><path d="M3 3l18 18"/></svg></button><button class="ctl" id="ter" aria-label="Terrain layer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 19 9 8l4 6.5 2.5-3.5 6 8z"/><path d="M7.2 11.2 9 13l1.8-1.6"/></svg></button><button class="ctl" id="poi" aria-label="Interesting sites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 12v6M10 12v6M14 12v6M18.5 12v6M3.5 20.5h17"/></svg></button><div id="greet" hidden><button class="x" id="gx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="gt"></h3><p id="gs"></p><div id="gb"></div></div><button class="ctl" id="me" aria-label="Center on my position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
 <footer><span id="pos">Waiting for GPS…</span><span id="status">Loading FIR map…</span><span id="ap">213 airports</span><span class="disc">Reference only. Not for navigation. Verify with AIP / charts / ATC.</span></footer>
 <script>
@@ -242,9 +243,9 @@ function dm(v,p,hemi){const a=Math.abs(v);let d=Math.floor(a),mm=Math.round((a-d
 function updMeta(x,y,m){if(frz)return;
  $("pos2").textContent=dm(y,2,y>=0?"N":"S")+" "+dm(x,3,x>=0?"E":"W");
  const c=here&&here.coords||{},al=c.altitude,aa=c.altitudeAccuracy;
- $("alt").textContent=al==null||isNaN(al)?"--":"" +Math.round(al*3.28084).toLocaleString("en-US")+" ft"+(aa!=null&&!isNaN(aa)?" ±"+Math.round(aa*3.28084)+" ft":"");
+ $("alt").textContent=al==null||isNaN(al)?"--":Math.round(al*3.28084).toLocaleString("en-US")+" ft";$("altacc").textContent=al!=null&&!isNaN(al)&&aa!=null&&!isNaN(aa)?"±"+Math.round(aa*3.28084)+" ft":"";
  $("acc").textContent="±"+Math.round(m)+" m";}
-document.querySelector(".meta").addEventListener("click",()=>{if(!here)return;frz=!frz;const mt=document.querySelector(".meta");mt.classList.toggle("frz",frz);$("acc").classList.toggle("f",frz);if(frz)$("acc").textContent="FREEZE";else show();});
+document.querySelector(".meta").addEventListener("click",()=>{if(!here)return;frz=!frz;const mt=document.querySelector(".meta");mt.classList.toggle("frz",frz);$("fz").textContent=frz?"FREEZE":"";if(!frz)show();});
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest("#map"))e.preventDefault();},{passive:false}));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1&&!(e.target.closest&&e.target.closest("#map")))e.preventDefault();},{passive:false});
 function show(){
