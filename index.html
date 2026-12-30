@@ -332,7 +332,7 @@ header:has(#nx[hidden]) #out{grid-column:1/7}
 #ft .ftrw{flex-wrap:nowrap;gap:14px}#ft .ftl{flex:0 0 auto}#ft .fg{flex:1 1 0;min-width:0;max-width:340px}#ft .ftrow{display:block}#ftr{margin-top:4px}
 @media (min-width:701px) and (min-height:521px){#ft .fg{max-width:clamp(200px,calc((100vh - 430px)*.66),300px)}#ft{margin-top:12px;gap:8px}#ftr{font-size:15px;line-height:1.4}#ft .ftf{margin-bottom:4px}}
 #ftn{margin-top:10px;padding:12px 14px;border:2px solid var(--amb);color:var(--amb);font-weight:800;font-size:17px;line-height:1.35;background:rgba(240,176,48,.08)}
-@media (min-width:701px){#ft{position:relative}#ftn{position:absolute;top:28px;right:0;margin:0}}
+@media (min-width:701px) and (min-height:521px){#ft{position:relative}#ftn{position:absolute;top:28px;right:0;margin:0}}
 #ftn{white-space:nowrap;font-size:min(17px,3.1vw);padding:10px 12px;width:max-content;max-width:100%}
 #ft .wl{height:108px;width:74px}#ft .wl i,#ft .wl u{height:36px;line-height:36px;font-size:18px}#ft .wl i.on{font-size:26px}#ft .rpw>b{font-size:26px}#ft .ftf label{font-size:17px}
 @media (min-width:701px) and (min-height:521px){#ft .fg{max-width:clamp(190px,calc((100vh - 420px)*.72),360px)}}
@@ -345,6 +345,20 @@ header:has(#nx[hidden]) #out{grid-column:1/7}
 #acc.dr{color:#ff6b6b;font-weight:700}
 #asp .ar button#qnb{background:linear-gradient(#3a4a52,#26333a);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #0a1216,0 4px 5px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}#asp .ar button#qnb.on{background:var(--amb);color:var(--base);border-color:var(--amb);transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.45),0 0 10px rgba(240,162,26,.45)}#asp .ar button#qnb.er{color:#ff8a8a;border-color:#ff8a8a}#asp .ar i#qnt{flex:0 0 100%;order:9;font:12px var(--mono);font-style:normal;color:var(--cy);text-align:right}
 #asp{width:340px}#asp .ar.tq{gap:4px}#asp .ar.tq b{font-size:20px}#asp .ar.tq span{flex:1 1 0;min-width:0}#asp .ar.tq span{white-space:nowrap}#asp .ar.tq small{width:auto;margin-right:4px}#asp .ar.tq button{margin-left:auto}
+
+/* phone fit for calculators */
+@media (max-width:700px) and (min-height:521px){.tck{grid-template-rows:repeat(5,clamp(36px,calc((100svh - 520px)/5),64px));gap:6px}.tcd{min-height:clamp(60px,calc(100svh - 650px),112px)}#tcv{font-size:clamp(28px,calc(100svh/20),40px)}}
+@media (max-height:520px){
+ #tc.sr #rp{flex:1 1 100%}
+ #tcc{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 14px;align-items:start}
+ .tcd,.tck{max-width:none}.tcd{min-height:0;height:100%;margin-top:10px;padding:8px 12px}#tcv{font-size:30px}.tck{grid-template-rows:repeat(5,38px);gap:5px;margin-top:10px}.tck button{font-size:20px}
+ #ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;margin-top:6px}
+ #ft .ftrw{flex-wrap:nowrap}#ft .ftf{margin-bottom:2px}#ft .ftf label{font-size:14px}
+ #ft .fg{max-width:150px}
+ #ftr{grid-column:1;font-size:14px;margin-top:0}#ftn{grid-column:2;position:static;margin:0;align-self:start;font-size:13px;padding:8px 10px;white-space:normal;width:auto}
+}
+@media (max-width:400px){.au .phs button{font-size:7.5px;letter-spacing:-.2px}}
+@media (max-width:340px){.au .phs button{font-size:6.8px;letter-spacing:-.3px}}
 </style></head><body>
 <header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div id="rd"><b id="rdv">--</b><small>REQ DIST NM</small></div><div id="gsw"><b id="gsv">--</b><small>GS KT</small></div><div class="meta"><span id="r0"><span id="fz"></span><span id="utc">--:--:--Z</span></span><span id="r1"><span id="pos2"></span><span id="acc">No GPS fix</span></span><span id="r3"><span id="alt"></span><span id="altacc"></span></span></div></header>
 <div id="asp" hidden><h5>Estimated airspeed</h5><div class="ar tq"><span>Temp · Press</span><b id="ast3">--</b><small>°C</small><b id="asq">--</b><small>hPa</small><button type="button" id="isab" aria-label="Use nearest METAR temperature and QNH"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><i id="isat"></i></div><div class="ar"><span>IAS (CAS)</span><b id="asi">--</b><small>KT</small></div><div class="ar"><span>Mach</span><b id="asm">--</b><small></small></div></div>
