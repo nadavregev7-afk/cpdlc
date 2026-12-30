@@ -342,6 +342,7 @@ header:has(#nx[hidden]) #out{grid-column:1/7}
 .cgrid .cbtn[hidden]{display:none}
 @media (max-width:460px){.cgrid{gap:12px}.cgrid .cbtn{width:calc(50% - 6px);height:auto;aspect-ratio:1}}
 .rul{transition:box-shadow .3s}.rul.pl{box-shadow:inset 0 0 0 2px var(--amb),0 0 14px rgba(240,176,48,.55)}.rul.pl i.on{animation:plp .8s ease-out}@keyframes plp{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+#acc.dr{color:#ff6b6b;font-weight:700}
 </style></head><body>
 <header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div id="rd"><b id="rdv">--</b><small>REQ DIST NM</small></div><div id="gsw"><b id="gsv">--</b><small>GS KT</small></div><div class="meta"><span id="r0"><span id="fz"></span><span id="utc">--:--:--Z</span></span><span id="r1"><span id="pos2"></span><span id="acc">No GPS fix</span></span><span id="r3"><span id="alt"></span><span id="altacc"></span></span></div></header>
 <div id="asp" hidden><h5>Estimated airspeed</h5><div class="ar"><span>Estimated ISA temp</span><b id="ast3">--</b><small>°C</small><button type="button" id="isab" aria-label="Use nearest METAR temperature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><i id="isat"></i></div><div class="ar"><span>IAS (CAS)</span><b id="asi">--</b><small>KT</small></div><div class="ar"><span>Mach</span><b id="asm">--</b><small></small></div></div>
@@ -434,13 +435,14 @@ let rdAlt=0;
 function asVals(){const c=here&&here.coords||{},al=c.altitude,sp=c.speed;if(al==null||isNaN(al)||sp==null||isNaN(sp))return null;
  const {T:T0,p}=isa(al),a=Math.sqrt(1.4*287.05287*(T0+ISAD.dev)),M=sp/a,qc=p*(Math.pow(1+0.2*M*M,3.5)-1);
  return{altFt:al*3.28084,gs:sp*1.943844,cas:340.294*Math.sqrt(5*(Math.pow(qc/101325+1,2/7)-1))*1.943844};}
-function updRd(){const v=asVals(),box=$("rdp"),t=$("rdt");
+let RDNM=null;
+function updRd(){const v=asVals(),box=$("rdp"),t=$("rdt");const old=RDNM;RDNM=null;
  if(document.activeElement!==t)t.value=rdAlt.toLocaleString("en-US");
- if(!v){$("rdv").textContent="--";["rd1","rd2","rd3"].forEach(i=>$(i).textContent="--");return;}
+ if(!v){$("rdv").textContent="--";["rd1","rd2","rd3"].forEach(i=>$(i).textContent="--");if(old!=null){try{draw();}catch(e){}}return;}
  const dh=Math.max(0,v.altFt-rdAlt),d1=dh/1000*3,ex=Math.max(0,v.cas-200),d2=ex/10,tot=d1+d2;
- $("rdv").textContent=Math.round(tot);
+ $("rdv").textContent=Math.round(tot);RDNM=tot;
  $("rdl1").textContent="Descent "+Math.round(dh).toLocaleString("en-US")+" ft";$("rdl2").textContent="Slow "+Math.round(v.cas)+" → 200 KT";
- $("rd1").textContent=d1.toFixed(1);$("rd2").textContent=d2.toFixed(1);$("rd3").textContent=Math.round(tot);}
+ $("rd1").textContent=d1.toFixed(1);$("rd2").textContent=d2.toFixed(1);$("rd3").textContent=Math.round(tot);if(Math.round(old||0)!==Math.round(RDNM)){try{draw();}catch(e){}}}
 function setRdAlt(v){rdAlt=Math.max(0,Math.min(2000,Math.round(v/500)*500));updRd();}
 $("rd").addEventListener("click",e=>{e.stopPropagation();const b=$("rdp");b.hidden=!b.hidden;$("rd").classList.toggle("on",!b.hidden);if(!b.hidden){$("asp").hidden=true;$("gsw").classList.remove("on");}updRd();});
 $("gsw").addEventListener("click",()=>{if(!$("asp").hidden){$("rdp").hidden=true;$("rd").classList.remove("on");}});
@@ -749,8 +751,15 @@ function show(){
    :`<span class="cell"><b class="mono dim">${i.replace(/[^A-Z0-9]/g,"")}</b><small><i class="d">${hints[i]||"No CPDLC logon"}</i><i class="p">Current</i></small></span>`);
  }).join("")||`<span class="cell"><b class="dim">No FIR</b><small>Outside the saved FIR map</small></span>`;
  $("pos").textContent=`${y.toFixed(3)}, ${x.toFixed(3)}`;updMeta(x,y,m);
+ if(here.dr){const sc=Math.floor(here.drT/1000);$("acc").textContent=here.drT>=DRMAX?"DR END":"DR "+Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0");$("acc").classList.add("dr");$("altacc").textContent="";}else $("acc").classList.remove("dr");
 }
-navigator.geolocation.watchPosition(p=>{here=p;show()},
+let RF=null,RFt=0;const DRSTART=5000,DRMAX=1800000;
+function keepFix(p){const c=p.coords,pv=RF&&RF.coords,ok=v=>v!=null&&!isNaN(v);RF={coords:{latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy,altitude:c.altitude,altitudeAccuracy:c.altitudeAccuracy,speed:ok(c.speed)?c.speed:(pv?pv.speed:null),heading:ok(c.heading)?c.heading:(pv?pv.heading:null)}};RFt=Date.now();}
+setInterval(()=>{if(!RF)return;const dt=Date.now()-RFt;if(dt<DRSTART)return;if(here&&here.dr&&here.drT>=DRMAX)return;const c=RF.coords;if(c.speed==null||c.speed<5||c.heading==null)return;
+ const t=Math.min(dt,DRMAX)/1000,dd=c.speed*t/6371000,br=c.heading*Math.PI/180,la1=c.latitude*Math.PI/180,lo1=c.longitude*Math.PI/180;
+ const la2=Math.asin(Math.sin(la1)*Math.cos(dd)+Math.cos(la1)*Math.sin(dd)*Math.cos(br)),lo2=lo1+Math.atan2(Math.sin(br)*Math.sin(dd)*Math.cos(la1),Math.cos(dd)-Math.sin(la1)*Math.sin(la2));
+ here={coords:Object.assign({},c,{latitude:la2*180/Math.PI,longitude:((lo2*180/Math.PI+540)%360)-180}),timestamp:Date.now(),dr:true,drT:Math.min(dt,DRMAX)};show();},1000);
+navigator.geolocation.watchPosition(p=>{keepFix(p);here=p;show()},
  ()=>{$("status").textContent="Location error: allow location for Safari in Settings."},{enableHighAccuracy:true});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 queueMicrotask(load);
@@ -856,8 +865,8 @@ function drawNow(){
  g.lineWidth=1.1;g.strokeStyle="#56c7cf88";for(const f of outlines){path(f);g.stroke();}
  for(const f of outlines){const id=f.properties.id.slice(0,4);if(f.label&&!named.has(id)){named.add(id);const x=X(f.label[0]),y=Y(f.label[1]);firHits.push({id,x,y});text(id,x,y,CY,"600 12px "+SANS);if(CALL[id])text(CALL[id],x,y+13,AMB,"500 11px "+SANS);}}
  if(here){
-  const hx=X(here.coords.longitude),hy=Y(here.coords.latitude),R=110*s/(60*q);
-  g.setLineDash([5,12]);g.lineWidth=1.3;g.strokeStyle="#5bd48a50";g.beginPath();g.arc(hx,hy,R,0,7);g.stroke();
+  const hx=X(here.coords.longitude),hy=Y(here.coords.latitude),R=(RDNM||0)*s/(60*q);
+  if(RDNM>0){g.setLineDash([4,22]);g.lineWidth=1.5;g.strokeStyle="#5bd48a40";g.beginPath();g.arc(hx,hy,R,0,7);g.stroke();}
   g.setLineDash([6,4]);
   for(const [code,x,y] of AIRPORTS){
    const d=nm(x,y);if(d>=110)continue;
@@ -904,7 +913,7 @@ function drawNow(){
    g.save();g.setLineDash([9,6]);g.lineWidth=1.5;g.strokeStyle="rgba(245,185,66,.3)";g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.restore();
    if(trk.cross){const cx=X(trk.cross.x),cy=Y(trk.cross.y);g.beginPath();g.arc(cx,cy,4.5,0,7);g.fillStyle="rgba(245,185,66,.55)";g.fill();text(trk.cross.id,cx,cy-11,"rgba(245,185,66,.8)","700 12px "+SANS);}
   }
-  g.save();g.translate(X(here.coords.longitude),Y(here.coords.latitude));g.fillStyle="#ff6b4a";g.strokeStyle=SEA;g.lineWidth=2;g.beginPath();
+  g.save();g.translate(X(here.coords.longitude),Y(here.coords.latitude));g.fillStyle=here.dr?"#ff2d2d":"#3d95ff";g.strokeStyle=SEA;g.lineWidth=2;g.beginPath();
   if(course===null)g.arc(0,0,7,0,7);
   else{g.rotate(course*Math.PI/180);g.moveTo(0,0);g.lineTo(10,26);g.lineTo(0,20);g.lineTo(-10,26);g.closePath();}
   g.stroke();g.fill();g.restore();
