@@ -343,9 +343,11 @@ header:has(#nx[hidden]) #out{grid-column:1/7}
 @media (max-width:460px){.cgrid{gap:12px}.cgrid .cbtn{width:calc(50% - 6px);height:auto;aspect-ratio:1}}
 .rul{transition:box-shadow .3s}.rul.pl{box-shadow:inset 0 0 0 2px var(--amb),0 0 14px rgba(240,176,48,.55)}.rul.pl i.on{animation:plp .8s ease-out}@keyframes plp{0%{transform:scale(1.35)}100%{transform:scale(1)}}
 #acc.dr{color:#ff6b6b;font-weight:700}
+#asp .ar button#qnb{background:linear-gradient(#3a4a52,#26333a);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #0a1216,0 4px 5px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}#asp .ar button#qnb.on{background:var(--amb);color:var(--base);border-color:var(--amb);transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(0,0,0,.45),0 0 10px rgba(240,162,26,.45)}#asp .ar button#qnb.er{color:#ff8a8a;border-color:#ff8a8a}#asp .ar i#qnt{flex:0 0 100%;order:9;font:12px var(--mono);font-style:normal;color:var(--cy);text-align:right}
+#asp{width:340px}#asp .ar.tq{gap:4px}#asp .ar.tq b{font-size:20px}#asp .ar.tq span{flex:1 1 0;min-width:0}#asp .ar.tq span{white-space:nowrap}#asp .ar.tq small{width:auto;margin-right:4px}#asp .ar.tq button{margin-left:auto}
 </style></head><body>
 <header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div id="rd"><b id="rdv">--</b><small>REQ DIST NM</small></div><div id="gsw"><b id="gsv">--</b><small>GS KT</small></div><div class="meta"><span id="r0"><span id="fz"></span><span id="utc">--:--:--Z</span></span><span id="r1"><span id="pos2"></span><span id="acc">No GPS fix</span></span><span id="r3"><span id="alt"></span><span id="altacc"></span></span></div></header>
-<div id="asp" hidden><h5>Estimated airspeed</h5><div class="ar"><span>Estimated ISA temp</span><b id="ast3">--</b><small>°C</small><button type="button" id="isab" aria-label="Use nearest METAR temperature"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><i id="isat"></i></div><div class="ar"><span>IAS (CAS)</span><b id="asi">--</b><small>KT</small></div><div class="ar"><span>Mach</span><b id="asm">--</b><small></small></div></div>
+<div id="asp" hidden><h5>Estimated airspeed</h5><div class="ar tq"><span>Temp · Press</span><b id="ast3">--</b><small>°C</small><b id="asq">--</b><small>hPa</small><button type="button" id="isab" aria-label="Use nearest METAR temperature and QNH"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><i id="isat"></i></div><div class="ar"><span>IAS (CAS)</span><b id="asi">--</b><small>KT</small></div><div class="ar"><span>Mach</span><b id="asm">--</b><small></small></div></div>
 <div id="rdp" hidden><h5>Required distance</h5><div class="tg"><span>Field elevation</span><button type="button" id="rdm">−</button><input id="rdt" inputmode="numeric" autocomplete="off"><button type="button" id="rdpl">+</button><small>ft</small></div><div class="ar"><span id="rdl1">Descent</span><b id="rd1">--</b><small>NM</small></div><div class="ar"><span id="rdl2">Slow to 200 KT</span><b id="rd2">--</b><small>NM</small></div><div class="ar tot"><span>Total</span><b id="rd3">--</b><small>NM</small></div></div>
 <div id="main"><nav id="menu"><button class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>MAP</button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="1.8"/><path d="M8 8.5a5.7 5.7 0 0 0 0 8M16 8.5a5.7 5.7 0 0 1 0 8M5 5.5a9.8 9.8 0 0 0 0 14M19 5.5a9.8 9.8 0 0 1 0 14"/></svg>COM</button><button><svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9 4V2.8h6V4M8.8 13l2.3 2.3L15.6 10.6"/></svg>PREFLIGHT</button><button class="cl"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01"/></svg>CALCULATORS</button><button><svg viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M9.5 5H19v9.5"/></svg>MANEUVERS</button><button><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>COLD WEATHER OPS</button><button><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0M12 17l3.8-5.2M12 5.5v1.8M5.6 9l1.4 1M18.4 9l-1.4 1M8.2 20.5h7.6"/><circle cx="12" cy="17" r="1"/></svg>AIRSPEED UNRELIABLE</button><button id="rf" aria-label="Refresh METAR and NOTAMs"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/></svg>REFRESH<small id="rft">never</small></button></nav><div id="wrap"><canvas id="map"></canvas><aside id="card" hidden><button class="x" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="ct"></h3><p id="ck"></p><p id="cf"></p></aside><aside id="side" hidden><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="sc"></h3><p id="sn"></p><h4 id="si">INFO</h4><dl><div><dt>Runways</dt><dd id="sr"></dd></div><div><dt>Elevation</dt><dd id="se"></dd></div><div><dt>Distance</dt><dd id="sd"></dd></div></dl><h4 id="sh">METAR</h4><dl id="wx"></dl><p id="sa"></p><h4 id="nh">NOTAMs</h4><div id="nl"></div><p class="m" id="onote" hidden>Non-company airport. Weather and NOTAMs are not loaded for it.</p></aside><section id="page" hidden><button class="x" id="px" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="pt"></h3><div id="pc"></div></section><button class="ctl" id="oth" aria-label="Non-company airports" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3v-3l5 3V6h3v14zM6.5 16.5h1M10.5 16.5h1M14.5 16.5h1"/><path d="M3 3l18 18"/></svg></button><button class="ctl" id="ter" aria-label="Terrain layer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 19 9 8l4 6.5 2.5-3.5 6 8z"/><path d="M7.2 11.2 9 13l1.8-1.6"/></svg></button><button class="ctl" id="poi" aria-label="Interesting sites" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 12v6M10 12v6M14 12v6M18.5 12v6M3.5 20.5h17"/></svg></button><div id="greet" hidden><button class="x" id="gx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h3 id="gt"></h3><p id="gs"></p><div id="gb"></div></div><button class="ctl" id="me" aria-label="Center on my position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
 <footer><span id="pos">Waiting for GPS…</span><span id="status">Loading FIR map…</span><span id="ap">213 airports</span><span class="disc">Reference only. Not for navigation. Verify with AIP / charts / ATC.</span></footer>
@@ -419,21 +421,23 @@ function updMeta(x,y,m){if(frz)return;
  const sp=c.speed;$("gsv").textContent=sp==null||isNaN(sp)?"--":Math.round(sp*1.943844);
  $("acc").textContent="±"+Math.round(m)+" m";}
 
+let QNHD={q:1013.25,on:false,ap:""};
+function paOf(al){if(!QNHD.on)return al;const T=isa(al).T+ISAD.dev;return al-(QNHD.q-1013.25)*287.05287*T/(9.80665*1013.25);}
 function isa(hm){hm=Math.max(-500,Math.min(hm,20000));const g=9.80665,R=287.05287;let T,p;if(hm<=11000){T=288.15-0.0065*hm;p=101325*Math.pow(T/288.15,g/(0.0065*R));}else{T=216.65;p=22632.06*Math.exp(-g*(hm-11000)/(R*T));}return{T,p};}
 function updAs(){const box=$("asp");if(box.hidden)return;
  const c=here&&here.coords||{},al=c.altitude,sp=c.speed,ok=v=>v!=null&&!isNaN(v);
  const set=(i,t)=>{const e=$(i);if(e)e.textContent=t;};
- if(!ok(al)||!ok(sp)){["asi","asm","ast3"].forEach(i=>set(i,"--"));set("asn",!ok(al)?"No GPS altitude.":"No GPS ground speed.");return;}
- const {T:T0,p}=isa(al),T=T0+ISAD.dev,a=Math.sqrt(1.4*287.05287*T),tas=sp,M=tas/a;
+ if(!ok(al)||!ok(sp)){["asi","asm","ast3","asq"].forEach(i=>set(i,"--"));set("asn",!ok(al)?"No GPS altitude.":"No GPS ground speed.");return;}
+ const {T:T0,p}=isa(paOf(al)),T=T0+ISAD.dev,a=Math.sqrt(1.4*287.05287*T),tas=sp,M=tas/a;
  const qc=p*(Math.pow(1+0.2*M*M,3.5)-1),cas=340.294*Math.sqrt(5*(Math.pow(qc/101325+1,2/7)-1));
- set("asi",Math.round(cas*1.943844));set("asm","."+M.toFixed(3).slice(2).padStart(3,"0"));if(M>=1)set("asm",M.toFixed(2));set("ast3",Math.round(T-273.15));
+ set("asi",Math.round(cas*1.943844));set("asm","."+M.toFixed(3).slice(2).padStart(3,"0"));if(M>=1)set("asm",M.toFixed(2));set("ast3",Math.round(T-273.15));set("asq",Math.round(p/100));
  set("asn","No wind (TAS = GS), ISA, GPS altitude "+Math.round(al*3.28084).toLocaleString("en-US")+" ft used as pressure altitude.");}
 $("gsw").addEventListener("click",e=>{e.stopPropagation();const box=$("asp");box.hidden=!box.hidden;$("gsw").classList.toggle("on",!box.hidden);updAs();});
 document.addEventListener("click",e=>{const box=$("asp");if(!box.hidden&&!e.target.closest("#asp")){box.hidden=true;$("gsw").classList.remove("on");}});
 
 let rdAlt=0;
 function asVals(){const c=here&&here.coords||{},al=c.altitude,sp=c.speed;if(al==null||isNaN(al)||sp==null||isNaN(sp))return null;
- const {T:T0,p}=isa(al),a=Math.sqrt(1.4*287.05287*(T0+ISAD.dev)),M=sp/a,qc=p*(Math.pow(1+0.2*M*M,3.5)-1);
+ const {T:T0,p}=isa(paOf(al)),a=Math.sqrt(1.4*287.05287*(T0+ISAD.dev)),M=sp/a,qc=p*(Math.pow(1+0.2*M*M,3.5)-1);
  return{altFt:al*3.28084,gs:sp*1.943844,cas:340.294*Math.sqrt(5*(Math.pow(qc/101325+1,2/7)-1))*1.943844};}
 let RDNM=null;
 function updRd(){const v=asVals(),box=$("rdp"),t=$("rdt");const old=RDNM;RDNM=null;
@@ -611,17 +615,17 @@ function isaPick(){
  return best;}
 function isaApply(best){
  const lab=$("isat"),elev=+best.a[best.a.length-1]||0,dev=best.t-(15-1.98*elev/1000);
- ISAD={dev:dev,on:true,ap:best.a[0]};
- const r=Math.round(dev);lab.textContent="ISA"+(r>=0?"+":"−")+Math.abs(r)+" · "+best.a[0];}
+ ISAD={dev:dev,on:true,ap:best.a[0],m:best.m};{let q=null;try{const d=decodeMetar(best.m),mm=d&&d.alt&&d.alt.match(/(\d{3,4}) hPa/);if(mm)q=+mm[1];}catch(e){}if(q){QNHD={q:q,on:true,ap:best.a[0]};}else{QNHD={q:1013.25,on:false,ap:""};}}
+ const r=Math.round(dev);lab.textContent="ISA"+(r>=0?"+":"−")+Math.abs(r)+(QNHD.on?" · QNH "+Math.round(QNHD.q):"")+" · "+best.a[0];}
 function isaMetar(){
  const lab=$("isat"),btn=$("isab"),fail=t=>{lab.textContent=t;btn.classList.add("er");setTimeout(()=>{btn.classList.remove("er");if(!ISAD.on)lab.textContent="";},2200);};
- if(ISAD.on){ISAD={dev:0,on:false};btn.classList.remove("on");btn.setAttribute("aria-pressed","false");lab.textContent="";updAs();updRd();return;}
+ if(ISAD.on){ISAD={dev:0,on:false};QNHD={q:1013.25,on:false,ap:""};btn.classList.remove("on");btn.setAttribute("aria-pressed","false");lab.textContent="";updAs();updRd();return;}
  if(!here){fail("No GPS fix");return;}
  const best=isaPick();
  if(!best){fail("No METAR in last 6h");return;}
  isaApply(best);btn.classList.add("on");btn.setAttribute("aria-pressed","true");
  updAs();updRd();}
-setInterval(()=>{if(!ISAD.on||!here)return;const b=isaPick();if(!b)return;if(b.a[0]!==ISAD.ap||Math.abs(ISAD.dev-(b.t-(15-1.98*(+b.a[b.a.length-1]||0)/1000)))>.01){isaApply(b);updAs();updRd();}},15000);
+setInterval(()=>{if(!ISAD.on||!here)return;const b=isaPick();if(!b)return;if(b.a[0]!==ISAD.ap||b.m!==ISAD.m||Math.abs(ISAD.dev-(b.t-(15-1.98*(+b.a[b.a.length-1]||0)/1000)))>.01){isaApply(b);updAs();updRd();}},15000);
 $("isab").addEventListener("click",e=>{e.stopPropagation();isaMetar();});
 document.querySelector(".meta").addEventListener("click",()=>{if(!here)return;frz=!frz;const mt=document.querySelector(".meta");mt.classList.toggle("frz",frz);$("fz").textContent=frz?"FREEZE":"";if(!frz)show();});
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest("#map"))e.preventDefault();},{passive:false}));
@@ -754,6 +758,8 @@ function show(){
  if(here.dr){const sc=Math.floor(here.drT/1000);$("acc").textContent=here.drT>=DRMAX?"DR END":"DR "+Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0");$("acc").classList.add("dr");$("altacc").textContent="";}else $("acc").classList.remove("dr");
 }
 let RF=null,RFt=0;const DRSTART=5000,DRMAX=1800000;
+const noGps=()=>!!RF&&Date.now()-RFt>DRSTART;
+setInterval(()=>{if(noGps()&&here)draw();},500);
 function keepFix(p){const c=p.coords,pv=RF&&RF.coords,ok=v=>v!=null&&!isNaN(v);RF={coords:{latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy,altitude:c.altitude,altitudeAccuracy:c.altitudeAccuracy,speed:ok(c.speed)?c.speed:(pv?pv.speed:null),heading:ok(c.heading)?c.heading:(pv?pv.heading:null)}};RFt=Date.now();}
 setInterval(()=>{if(!RF)return;const dt=Date.now()-RFt;if(dt<DRSTART)return;if(here&&here.dr&&here.drT>=DRMAX)return;const c=RF.coords;if(c.speed==null||c.speed<5||c.heading==null)return;
  const t=Math.min(dt,DRMAX)/1000,dd=c.speed*t/6371000,br=c.heading*Math.PI/180,la1=c.latitude*Math.PI/180,lo1=c.longitude*Math.PI/180;
@@ -913,10 +919,10 @@ function drawNow(){
    g.save();g.setLineDash([9,6]);g.lineWidth=1.5;g.strokeStyle="rgba(245,185,66,.3)";g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.restore();
    if(trk.cross){const cx=X(trk.cross.x),cy=Y(trk.cross.y);g.beginPath();g.arc(cx,cy,4.5,0,7);g.fillStyle="rgba(245,185,66,.55)";g.fill();text(trk.cross.id,cx,cy-11,"rgba(245,185,66,.8)","700 12px "+SANS);}
   }
-  g.save();g.translate(X(here.coords.longitude),Y(here.coords.latitude));g.fillStyle=here.dr?"#ff2d2d":"#3d95ff";g.strokeStyle=SEA;g.lineWidth=2;g.beginPath();
+  g.save();g.translate(X(here.coords.longitude),Y(here.coords.latitude));g.fillStyle=noGps()?"#ff2d2d":"#3d95ff";g.strokeStyle=SEA;g.lineWidth=2;g.beginPath();
   if(course===null)g.arc(0,0,7,0,7);
   else{g.rotate(course*Math.PI/180);g.moveTo(0,0);g.lineTo(10,26);g.lineTo(0,20);g.lineTo(-10,26);g.closePath();}
-  g.stroke();g.fill();g.restore();
+  if(!noGps()||Math.floor(Date.now()/500)%2===0){g.stroke();g.fill();}g.restore();
   if(showTer){const mr=moraAt(here.coords.longitude,here.coords.latitude);if(mr!=null){g.textAlign="left";text("MORA ≈ "+(Math.ceil(mr/10)*1000).toLocaleString("en-US")+"'",X(here.coords.longitude)+16,Y(here.coords.latitude)-16,"#ff4040","700 14px "+SANS);g.textAlign="center";}}
  }
  // scale bar
