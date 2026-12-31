@@ -359,6 +359,10 @@ header:has(#nx[hidden]) #out{grid-column:1/7}
 }
 @media (max-width:400px){.au .phs button{font-size:7.5px;letter-spacing:-.2px}}
 @media (max-width:340px){.au .phs button{font-size:6.8px;letter-spacing:-.3px}}
+#rpt .zt{display:none;text-decoration:none}
+@media (max-width:700px){#rpt{height:178px}#rpg em{display:none}#rpt .rl{font-size:12px;line-height:1.35}#rpt .rl b{display:inline;margin-right:6px}#rpt .rl .zt{display:block;color:var(--mu)}#rpt .rl.e{top:128px}#rpt .rl:not(.e){top:84px;transform:none}}
+#page.nos{overflow:hidden}
+@media (max-width:700px){#ft .ftf{margin-bottom:6px}#ft{margin-top:10px;gap:10px}#ftn{font-size:min(13px,3.05vw);padding:7px 8px;margin-top:2px;white-space:nowrap;box-sizing:border-box;max-width:100%;line-height:1.25;text-align:center}#ftr{font-size:15px;line-height:1.35}}
 </style></head><body>
 <header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div id="rd"><b id="rdv">--</b><small>REQ DIST NM</small></div><div id="gsw"><b id="gsv">--</b><small>GS KT</small></div><div class="meta"><span id="r0"><span id="fz"></span><span id="utc">--:--:--Z</span></span><span id="r1"><span id="pos2"></span><span id="acc">No GPS fix</span></span><span id="r3"><span id="alt"></span><span id="altacc"></span></span></div></header>
 <div id="asp" hidden><h5>Estimated airspeed</h5><div class="ar tq"><span>Temp · Press</span><b id="ast3">--</b><small>°C</small><b id="asq">--</b><small>hPa</small><button type="button" id="isab" aria-label="Use nearest METAR temperature and QNH"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><i id="isat"></i></div><div class="ar"><span>IAS (CAS)</span><b id="asi">--</b><small>KT</small></div><div class="ar"><span>Mach</span><b id="asm">--</b><small></small></div></div>
@@ -561,7 +565,16 @@ function tcKey(k){
  document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#ft .fts button");if(!b)return;e.preventDefault();step(b);ht=setTimeout(()=>{hold=setInterval(()=>step(b),90)},450);});
  const stop=()=>{clearTimeout(ht);clearInterval(hold);hold=null;};
  document.addEventListener("pointerup",stop);document.addEventListener("pointercancel",stop);
- document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ftb")){$f("tcb").hidden=true;$f("ftb").hidden=true;$f("ft").hidden=false;$f("pt").textContent="Fuel transfer";ftOpen();}});
+ 
+window.ftFit=()=>{const f=document.getElementById("ft"),pgE=document.getElementById("page");if(!f||!pgE)return;
+ f.style.transform="";f.style.width="";f.style.marginBottom="";pgE.classList.remove("nos");
+ if(f.hidden)return;pgE.classList.add("nos");
+ const cs=getComputedStyle(pgE),padB=parseFloat(cs.paddingBottom)||0;
+ const top=f.getBoundingClientRect().top-pgE.getBoundingClientRect().top+pgE.scrollTop;
+ const avail=pgE.clientHeight-top-padB-4,need=f.offsetHeight;
+ if(need>avail&&avail>120){const k=avail/need;f.style.transformOrigin="50% 0";f.style.transform="scale("+k+")";f.style.marginBottom=(-(need*(1-k)))+"px";}};
+addEventListener("resize",()=>{try{ftFit()}catch(e){}});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ftb")){$f("tcb").hidden=true;$f("ftb").hidden=true;$f("ft").hidden=false;$f("pt").textContent="Fuel transfer";ftOpen();ftFit();setTimeout(ftFit,60);}});
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest("#tcb");if(b){$("tcb").hidden=true;$("ftb").hidden=true;$("tc").hidden=false;$("pt").textContent="Time calculator";tcDraw();rpWheels();if($("rpto").value==="")rpNow();else{rpRead();rpDraw();}return;}
@@ -586,8 +599,8 @@ function rpDraw(){
  h+='<div class="ed" style="left:0">TO</div><div class="ed" style="right:0">LDG</div>';
  const a=Math.round(t0+RP.off),b=Math.round(t0+RP.off+R);
  h+='<div id="rpg" style="left:'+pc(RP.off)+';width:'+pc(R)+'"><i>'+rpHM(Math.round(R))+'</i><em class="a">'+rpZ(a)+'</em><em class="b">'+rpZ(b)+'</em></div>'
- +'<div class="rl" style="left:'+pc(RP.off)+'"><b>'+rpHM(a-t0)+'</b>since takeoff</div>'
- +'<div class="rl e" style="left:'+pc(RP.off+R)+'"><b>'+rpHM(Math.round(t0+L)-b)+'</b>to landing</div>';
+ +'<div class="rl" style="left:'+pc(RP.off)+'"><b>'+rpHM(a-t0)+'</b>since takeoff<u class="zt">'+rpZ(a)+'</u></div>'
+ +'<div class="rl e" style="left:'+pc(RP.off+R)+'"><b>'+rpHM(Math.round(t0+L)-b)+'</b>to landing<u class="zt">'+rpZ(b)+'</u></div>';
  tr.innerHTML=h;
 }
 document.addEventListener("input",e=>{if(["rpto","rpft"].includes(e.target.id)){rpRead();if(e.target.id==="rpft")RP.user=false;rpDraw();}});
@@ -1051,7 +1064,7 @@ for(const b of tabs)b.onclick=()=>{
  if(b===mapTab){$("page").hidden=true;return;}
  Object.assign(TC,{cur:"",left:null,op:"",expr:"",res:null,err:""});$("pt").textContent=b.textContent;$("pc").innerHTML=PAGES[b.textContent]||'<p class="tbd">TBD TBD</p>';$("page").hidden=false;if(b.textContent==="COM")initOther();if(b.textContent==="AIRSPEED UNRELIABLE")initAU();
 };
-$("px").onclick=()=>{const t=$("tc"),f=$("ft");if((t&&!t.hidden)||(f&&!f.hidden)){if(t)t.hidden=true;if(f)f.hidden=true;$("tcb").hidden=false;$("ftb").hidden=false;$("pt").textContent="CALCULATORS";return;}$("page").hidden=true;lit(mapTab);};
+$("px").onclick=()=>{const t=$("tc"),f=$("ft");if((t&&!t.hidden)||(f&&!f.hidden)){if(t)t.hidden=true;if(f)f.hidden=true;try{ftFit()}catch(e){}$("tcb").hidden=false;$("ftb").hidden=false;$("pt").textContent="CALCULATORS";return;}$("page").hidden=true;lit(mapTab);};
 // ---- METAR decoding ----
 const nf=n=>Math.round(n).toLocaleString("en-US");
 function decodeMetar(raw){
