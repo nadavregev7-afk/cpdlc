@@ -359,10 +359,16 @@ header:has(#nx[hidden]) #out{grid-column:1/7}
 }
 @media (max-width:400px){.au .phs button{font-size:7.5px;letter-spacing:-.2px}}
 @media (max-width:340px){.au .phs button{font-size:6.8px;letter-spacing:-.3px}}
-#rpt .zt{display:none;text-decoration:none}
-@media (max-width:700px){#rpt{height:178px}#rpg em{display:none}#rpt .rl{font-size:12px;line-height:1.35}#rpt .rl b{display:inline;margin-right:6px}#rpt .rl .zt{display:block;color:var(--mu)}#rpt .rl.e{top:128px}#rpt .rl:not(.e){top:84px;transform:none}}
-#page.nos{overflow:hidden}
-@media (max-width:700px){#ft .ftf{margin-bottom:6px}#ft{margin-top:10px;gap:10px}#ftn{font-size:min(13px,3.05vw);padding:7px 8px;margin-top:2px;white-space:nowrap;box-sizing:border-box;max-width:100%;line-height:1.25;text-align:center}#ftr{font-size:15px;line-height:1.35}}
+#rpt .zt{display:none}#rpt .rc,#rpt .zl,#rpt .sg{display:none}
+@media (max-width:700px){#rpt{height:150px;margin-top:6px}#rpg em{display:none}#rpt .rl,#rpt .rc{display:none}
+#rpt .bar{top:22px}#rpg{top:22px}#rpt .ed{top:26px;font-size:10px;opacity:.9}#rpt .ed:first-of-type{left:4px}
+#rpt .tk{top:72px}#rpt .tl{top:82px}
+#rpt .zl{display:block;position:absolute;top:4px;font:11px var(--mono);color:var(--mu);white-space:nowrap}#rpt .zl.e{transform:translateX(-100%)}
+#rpt .sg{display:block;position:absolute;top:104px;text-align:center;font:11px var(--ui);color:var(--mu);line-height:1.25}
+#rpt .sg::before{content:"";display:block;height:5px;border:1px solid var(--cy);border-bottom:0;margin:0 2px 3px}
+#rpt .sg b{display:block;font:700 16px var(--mono);color:var(--cy)}#rpt .sg small{display:block;font-size:11px;color:var(--mu)}
+.rpg1{position:relative}#rpnow{position:absolute;top:-8px;right:0;padding:4px 12px;font-size:13px;height:auto;min-height:0}
+#tc{margin-top:6px}#tc .tct{margin-bottom:6px}#tc .tct button{padding:9px 8px}#rpm{min-height:0}#rpm:empty{display:none}.rpf{margin-bottom:0}}
 </style></head><body>
 <header><div class="brand">FLIGHT APP</div><div id="out">Waiting for GPS…</div><div id="nx" hidden></div><div id="rd"><b id="rdv">--</b><small>REQ DIST NM</small></div><div id="gsw"><b id="gsv">--</b><small>GS KT</small></div><div class="meta"><span id="r0"><span id="fz"></span><span id="utc">--:--:--Z</span></span><span id="r1"><span id="pos2"></span><span id="acc">No GPS fix</span></span><span id="r3"><span id="alt"></span><span id="altacc"></span></span></div></header>
 <div id="asp" hidden><h5>Estimated airspeed</h5><div class="ar tq"><span>Temp · Press</span><b id="ast3">--</b><small>°C</small><b id="asq">--</b><small>hPa</small><button type="button" id="isab" aria-label="Use nearest METAR temperature and QNH"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><i id="isat"></i></div><div class="ar"><span>IAS (CAS)</span><b id="asi">--</b><small>KT</small></div><div class="ar"><span>Mach</span><b id="asm">--</b><small></small></div></div>
@@ -566,13 +572,16 @@ function tcKey(k){
  const stop=()=>{clearTimeout(ht);clearInterval(hold);hold=null;};
  document.addEventListener("pointerup",stop);document.addEventListener("pointercancel",stop);
  
-window.ftFit=()=>{const f=document.getElementById("ft"),pgE=document.getElementById("page");if(!f||!pgE)return;
- f.style.transform="";f.style.width="";f.style.marginBottom="";pgE.classList.remove("nos");
- if(f.hidden)return;pgE.classList.add("nos");
- const cs=getComputedStyle(pgE),padB=parseFloat(cs.paddingBottom)||0;
- const top=f.getBoundingClientRect().top-pgE.getBoundingClientRect().top+pgE.scrollTop;
- const avail=pgE.clientHeight-top-padB-4,need=f.offsetHeight;
- if(need>avail&&avail>120){const k=avail/need;f.style.transformOrigin="50% 0";f.style.transform="scale("+k+")";f.style.marginBottom=(-(need*(1-k)))+"px";}};
+window.ftFit=()=>{const pgE=document.getElementById("page");if(!pgE)return;pgE.classList.remove("nos");
+ const one=(f,act)=>{if(!f)return;f.style.transform="";f.style.marginBottom="";if(!act)return;pgE.classList.add("nos");
+  const cs=getComputedStyle(pgE),padB=parseFloat(cs.paddingBottom)||0;
+  const top=f.getBoundingClientRect().top-pgE.getBoundingClientRect().top+pgE.scrollTop;
+  const avail=pgE.clientHeight-top-padB-4,need=f.offsetHeight;
+  if(need>avail&&avail>120){const k=avail/need;f.style.transformOrigin="50% 0";f.style.transform="scale("+k+")";f.style.marginBottom=(-(need*(1-k)))+"px";}};
+ const f=document.getElementById("ft"),tc=document.getElementById("tc");
+ one(f,!!f&&!f.hidden);
+ one(document.getElementById("rp"),!!tc&&!tc.hidden&&tc.classList.contains("sr"));};
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tc .tct,#tcb"))setTimeout(()=>{try{ftFit()}catch(_){}},40);});
 addEventListener("resize",()=>{try{ftFit()}catch(e){}});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ftb")){$f("tcb").hidden=true;$f("ftb").hidden=true;$f("ft").hidden=false;$f("pt").textContent="Fuel transfer";ftOpen();ftFit();setTimeout(ftFit,60);}});
 }
@@ -599,6 +608,9 @@ function rpDraw(){
  h+='<div class="ed" style="left:0">TO</div><div class="ed" style="right:0">LDG</div>';
  const a=Math.round(t0+RP.off),b=Math.round(t0+RP.off+R);
  h+='<div id="rpg" style="left:'+pc(RP.off)+';width:'+pc(R)+'"><i>'+rpHM(Math.round(R))+'</i><em class="a">'+rpZ(a)+'</em><em class="b">'+rpZ(b)+'</em></div>'
+ +(()=>{const W=tr.clientWidth||320,seg=(x0,len,hm,cap)=>{const w=len/L*W;if(w<30)return"";return '<div class="sg" style="left:'+pc(x0)+';width:'+pc(len)+'"><b>'+hm+'</b>'+(w>=88?'<small>'+cap+'</small>':'')+'</div>';};
+   return '<div class="zl" style="left:'+pc(RP.off)+'">'+rpZ(a)+'Z</div><div class="zl e" style="left:'+pc(RP.off+R)+'">'+rpZ(b)+'Z</div>'+seg(0,RP.off,rpHM(a-t0),"since takeoff")+seg(RP.off+R,L-RP.off-R,rpHM(Math.round(t0+L)-b),"to landing");})()
+ +'<div class="rc"><div><small>Rest starts</small><b>'+rpZ(a)+'Z</b><span>'+rpHM(a-t0)+' after takeoff</span></div><div><small>Rest ends</small><b>'+rpZ(b)+'Z</b><span>'+rpHM(Math.round(t0+L)-b)+' before landing</span></div></div>'
  +'<div class="rl" style="left:'+pc(RP.off)+'"><b>'+rpHM(a-t0)+'</b>since takeoff<u class="zt">'+rpZ(a)+'</u></div>'
  +'<div class="rl e" style="left:'+pc(RP.off+R)+'"><b>'+rpHM(Math.round(t0+L)-b)+'</b>to landing<u class="zt">'+rpZ(b)+'</u></div>';
  tr.innerHTML=h;
